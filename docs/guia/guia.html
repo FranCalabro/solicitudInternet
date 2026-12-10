@@ -148,15 +148,7 @@
   <div class="ojo"><b>Usá "Sincronizar", no "Agregar acceso directo a Mis archivos"</b>
     El Excel busca la carpeta con ese nombre exacto (<code>TELECOMUNICACIONES - Servicios Telecomunicaciones</code>) dentro de tu usuario. Si queda con otro nombre o en otro lugar, la base no la encuentra. En ese caso dejá de sincronizarla y repetí los pasos desde la carpeta <b>Servicios Telecomunicaciones</b>.</div>
 
-  <h3>2.2 Configurar OneDrive (recomendado)</h3>
-  <ol class="pasos">
-    <li>Hacé clic en la <b>nube de OneDrive</b>, abajo a la derecha en la barra de tareas.</li>
-    <li>Tocá el <b>engranaje</b> y después <b>Configuración</b>.</li>
-    <li>Buscá la opción <b>"Usar aplicaciones de Office para sincronizar los archivos de Office que abro"</b> (pestaña <b>Office</b>, o <b>Sincronización y copia de seguridad &gt; Configuración avanzada</b>) y <b>destildala</b>.</li>
-  </ol>
-  <p>Con esa opción activada, Excel intenta subir el archivo por su cuenta, choca con OneDrive y aparece el aviso <i>"Error al cargar"</i>.</p>
-
-  <h3>2.3 Acceso directo al formulario</h3>
+  <h3>2.2 Acceso directo al formulario</h3>
   <ol class="pasos">
     <li>En la carpeta sincronizada, hacé clic derecho en <code>formulario.html</code> &gt; <b>Abrir con</b> &gt; <b>Microsoft Edge</b>.</li>
     <li>Opcional: clic derecho en <code>formulario.html</code> &gt; <b>Mostrar más opciones</b> &gt; <b>Enviar a</b> &gt; <b>Escritorio (crear acceso directo)</b>.</li>
@@ -164,7 +156,7 @@
   <div class="importante"><b>Siempre desde la carpeta sincronizada</b>
     No abras el formulario desde Teams ni desde SharePoint en el navegador: ahí no funciona. Tampoco lo descargues ni lo copies a otro lado, porque usarías una versión vieja cuando se actualice.</div>
 
-  <h3>2.4 Sacar la fecha y la ruta del PDF (una vez)</h3>
+  <h3>2.3 Sacar la fecha y la ruta del PDF (una vez)</h3>
   <p>La primera vez que exportes un PDF, en el cuadro de impresión de Edge entrá a <b>Más configuraciones</b> y <b>destildá "Encabezados y pies de página"</b>. Si no, el PDF sale con la fecha, la hora y la ruta del archivo en los bordes. Edge recuerda la elección.</p>
 </section>
 
@@ -292,7 +284,7 @@
     <li>En la carpeta sincronizada, hacé <b>doble clic</b> en <code>Base_Solicitudes.xlsx</code> para que se abra en <b>Excel de escritorio</b>.</li>
     <li>Si aparece la barra amarilla, tocá <b>Habilitar edición</b>.</li>
     <li><span class="menu">Datos &gt; Actualizar todo</span>.</li>
-    <li>Guardá con <b>Ctrl+G</b> y cerrá.</li>
+    <li>Guardá con <b>Ctrl+G</b> y <b>cerralo</b>. Si queda abierto mucho tiempo o en dos PCs a la vez, OneDrive puede generar un conflicto de versiones.</li>
   </ol>
   <div class="ojo"><b>Excel en el navegador o en Teams no actualiza los datos</b>
     Ahí solo se puede ver la última versión guardada. Para actualizar hay que abrirlo con Excel de escritorio.</div>
@@ -329,7 +321,7 @@
   <h2><span class="num">9</span>Problemas frecuentes</h2>
   <table>
     <tr><th style="width: 36%;">Problema</th><th>Solución</th></tr>
-    <tr><td class="ancho">El formulario no muestra el logo o no guarda bien</td><td>Lo abriste desde Teams, el navegador o una copia descargada. Abrilo desde la carpeta sincronizada, con Edge o Chrome (sección 2.3).</td></tr>
+    <tr><td class="ancho">El formulario no muestra el logo o no guarda bien</td><td>Lo abriste desde Teams, el navegador o una copia descargada. Abrilo desde la carpeta sincronizada, con Edge o Chrome (sección 2.2).</td></tr>
     <tr><td class="ancho">Al guardar, el archivo va a Descargas</td><td>Estás usando un navegador que no permite elegir carpeta (por ejemplo Firefox). Usá Edge o Chrome. Si ya pasó, mové el archivo a <code>SOLICITUDES</code>.</td></tr>
     <tr><td class="ancho">No deja guardar</td><td>Falta un campo obligatorio (*) o el teléfono no tiene 10 dígitos. El formulario marca el campo.</td></tr>
     <tr><td class="ancho">Up Grade, Down Grade y Renovación aparecen en gris</td><td>El servicio es Internet Dinámico, que no tiene esas opciones.</td></tr>
@@ -337,7 +329,7 @@
     <tr><td class="ancho">El PDF sale con fecha, hora y ruta en los bordes</td><td>En el cuadro de impresión: <b>Más configuraciones</b>, destildá <b>Encabezados y pies de página</b>.</td></tr>
     <tr><td class="ancho">El Excel queda en blanco al actualizar</td><td>Abrilo con Excel de escritorio (no en el navegador) y verificá que la carpeta esté sincronizada con el nombre correcto (sección 2.1).</td></tr>
     <tr><td class="ancho">Excel dice "No se encontró la carpeta…"</td><td>La carpeta del equipo no está sincronizada en tu PC o quedó con otro nombre. Repetí la sección 2.1.</td></tr>
-    <tr><td class="ancho">Excel muestra "Error al cargar"</td><td>Tocá <b>Resolver</b> y quedate con la versión del servidor (el Excel no tiene datos a mano). Para que no vuelva a pasar, hacé la sección 2.2.</td></tr>
+    <tr><td class="ancho">Excel muestra "Error al cargar"</td><td>Tocá <b>Resolver</b> y quedate con la versión del servidor. Para evitarlo, cerrá el Excel al terminar.</td></tr>
     <tr><td class="ancho">Una solicitud nueva no aparece en el Excel</td><td>Verificá que esté en <code>SOLICITUDES</code> y que OneDrive haya terminado de sincronizar (tilde verde), y volvé a <span class="menu">Actualizar todo</span>.</td></tr>
   </table>
   <div class="nota"><b>¿Dudas o algo que no funciona?</b>
