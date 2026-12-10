@@ -22,6 +22,8 @@ Lee con Power Query todos los `.json` de la carpeta y arma estas hojas:
 | Historial solicitudes | Todas las solicitudes de cada suministro |
 | Sin suministro | Solicitudes a las que falta cargar el N° de Suministro |
 
+Guía de uso para el equipo (instalación, carga, edición, renovaciones y base): `docs/Guía de uso - Solicitudes de Servicio.pdf`. Se genera desde `docs/guia/guia.html` imprimiendo a PDF con Edge.
+
 Uso: **Datos > Actualizar todo** desde Excel de escritorio (en Excel Online / Teams no se puede actualizar).
 
 - **Opción A (la que se usa):** la carpeta `SOLICITUDES` sincronizada con OneDrive. En la hoja **Inicio** se escribe la ruta desde la carpeta del usuario (`Empresa Provincial de Energia de la Provincia de Cordoba - EPEC-\TELECOMUNICACIONES - Servicios Telecomunicaciones\SOLICITUDES`) y el Excel la busca sola en `C:\Users\<usuario>`, así funciona en cualquier PC del equipo sin cambiar nada. También acepta una ruta completa.

@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Guía de uso - Solicitudes de Servicio</title>
+<style>
+  :root { --verde: #0f5132; --verde-claro: #e8f5e9; --gris: #555; --borde: #d0d7de; --amarillo: #fff8e1; --amarillo-borde: #f0b429; --rojo: #fdecea; --rojo-borde: #d93025; }
+  @page { size: A4; margin: 16mm 15mm 16mm 15mm; }
+  * { box-sizing: border-box; }
+  html, body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; font-size: 10.5pt; line-height: 1.45; color: #222; margin: 0; background: #fff; }
+
+  /* Portada */
+  .portada { height: 255mm; display: flex; flex-direction: column; justify-content: space-between; break-after: page; }
+  .portada .logo { text-align: right; }
+  .portada .logo img { height: 60px; }
+  .portada .titulo { border-left: 8px solid var(--verde); padding: 10px 0 10px 22px; }
+  .portada h1 { font-size: 30pt; color: var(--verde); margin: 0 0 6px 0; line-height: 1.1; }
+  .portada .sub { font-size: 14pt; color: var(--gris); margin: 0; }
+  .portada .indice { background: #f6f8fa; border-radius: 8px; padding: 16px 22px; }
+  .portada .indice h3 { margin: 0 0 8px 0; color: var(--verde); font-size: 12pt; }
+  .portada .indice ol { margin: 0; padding-left: 20px; columns: 2; column-gap: 30px; }
+  .portada .indice li { margin-bottom: 3px; }
+  .portada .pie { font-size: 9.5pt; color: var(--gris); border-top: 2px solid var(--verde); padding-top: 8px; }
+
+  h2 { font-size: 16pt; color: var(--verde); border-bottom: 2px solid var(--verde); padding-bottom: 4px; margin: 0 0 12px 0; break-after: avoid; }
+  h2 .num { display: inline-block; background: var(--verde); color: #fff; border-radius: 4px; padding: 0 8px; margin-right: 8px; }
+  h3 { font-size: 12pt; color: #1a1a1a; margin: 16px 0 6px 0; break-after: avoid; }
+  section { break-before: page; }
+  section.seguida { break-before: auto; margin-top: 22px; }
+  p { margin: 0 0 8px 0; }
+  ul, ol { margin: 0 0 8px 0; padding-left: 22px; }
+  li { margin-bottom: 3px; }
+  b, strong { color: #111; }
+  code, .ruta { font-family: Consolas, 'Courier New', monospace; font-size: 9pt; background: #f1f3f4; padding: 1px 4px; border-radius: 3px; white-space: nowrap; }
+  .boton { display: inline-block; border: 1px solid var(--verde); color: var(--verde); border-radius: 4px; padding: 0 6px; font-weight: 600; font-size: 9.5pt; white-space: nowrap; }
+  .boton.primario { background: var(--verde); color: #fff; }
+  .menu { font-weight: 600; white-space: nowrap; }
+
+  /* Pasos numerados */
+  .pasos { list-style: none; padding: 0; counter-reset: paso; margin: 6px 0 10px 0; }
+  .pasos > li { counter-increment: paso; position: relative; padding: 2px 0 6px 36px; break-inside: avoid; }
+  .pasos > li::before { content: counter(paso); position: absolute; left: 0; top: 1px; width: 24px; height: 24px; border-radius: 50%; background: var(--verde); color: #fff; font-weight: 700; text-align: center; line-height: 24px; font-size: 10pt; }
+
+  /* Recuadros */
+  .nota, .ojo, .importante { border-left: 5px solid; border-radius: 4px; padding: 8px 12px; margin: 10px 0; break-inside: avoid; }
+  .nota { background: var(--verde-claro); border-color: var(--verde); }
+  .ojo { background: var(--amarillo); border-color: var(--amarillo-borde); }
+  .importante { background: var(--rojo); border-color: var(--rojo-borde); }
+  .nota > b:first-child, .ojo > b:first-child, .importante > b:first-child { display: block; margin-bottom: 2px; }
+
+  /* Tablas */
+  table { width: 100%; border-collapse: collapse; margin: 6px 0 12px 0; font-size: 9.8pt; break-inside: auto; }
+  th { background: var(--verde); color: #fff; text-align: left; padding: 5px 8px; font-weight: 600; }
+  td { border-bottom: 1px solid var(--borde); padding: 5px 8px; vertical-align: top; }
+  tr { break-inside: avoid; }
+  td:first-child { white-space: nowrap; }
+  td.ancho { white-space: normal; width: 34%; }
+
+  /* Capturas */
+  figure { margin: 10px 0 14px 0; break-inside: avoid; text-align: center; }
+  figure img { max-width: 100%; border: 1px solid var(--borde); border-radius: 6px; box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
+  figure.recorte { break-inside: auto; margin-top: 6px; }
+  figure.recorte .marco { height: 80mm; overflow: hidden; border: 1px solid var(--borde); border-radius: 6px; display: inline-block; }
+  figure.recorte .marco img { border: none; box-shadow: none; border-radius: 0; }
+  figcaption { font-size: 9pt; color: var(--gris); margin-top: 4px; font-style: italic; }
+
+  /* Esquema del circuito */
+  .circuito { display: flex; align-items: stretch; gap: 6px; margin: 10px 0 14px 0; break-inside: avoid; }
+  .circuito .caja { flex: 1; border: 2px solid var(--verde); border-radius: 8px; padding: 8px 10px; background: #fff; }
+  .circuito .caja h4 { margin: 0 0 4px 0; color: var(--verde); font-size: 10.5pt; }
+  .circuito .caja p { font-size: 9pt; margin: 0; color: #333; }
+  .circuito .flecha { align-self: center; color: var(--verde); font-size: 20pt; font-weight: 700; }
+
+  .arbol { font-family: Consolas, 'Courier New', monospace; font-size: 9pt; background: #f6f8fa; border: 1px solid var(--borde); border-radius: 6px; padding: 8px 12px; white-space: pre; line-height: 1.5; margin: 6px 0 10px 0; break-inside: avoid; }
+  .dos-col { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+</style>
+</head>
+<body>
+
+<!-- ===================== PORTADA ===================== -->
+<div class="portada">
+  <div class="logo"><img src="logo.png" alt="EPEC"></div>
+  <div class="titulo">
+    <h1>Solicitudes de Servicio</h1>
+    <p class="sub">Guía de uso: instalación, carga, edición, renovaciones y base de datos</p>
+    <p class="sub" style="font-size: 11pt; margin-top: 10px;">Internet Dedicado · Internet Dinámico · Transporte de Datos</p>
+  </div>
+  <div class="indice">
+    <h3>Contenido</h3>
+    <ol>
+      <li>Cómo funciona</li>
+      <li>Instalación (una vez por PC)</li>
+      <li>Cargar una solicitud nueva</li>
+      <li>Guardar y exportar el PDF</li>
+      <li>Editar una solicitud</li>
+      <li>Renovación, Up Grade y Down Grade</li>
+      <li>Base de datos en Excel</li>
+      <li>Reglas para todo el equipo</li>
+      <li>Problemas frecuentes</li>
+    </ol>
+  </div>
+  <div class="pie">
+    <b>EPEC S.A.U.</b> – Departamento Servicios de Telecomunicaciones<br>
+    Tablada 350 – 5000 Córdoba · Tel.: (0351) 429-6500<br>
+    Versión diciembre 2026
+  </div>
+</div>
+
+<!-- ===================== 1. CÓMO FUNCIONA ===================== -->
+<section style="break-before: auto;">
+  <h2><span class="num">1</span>Cómo funciona</h2>
+  <p>Todas las solicitudes se cargan con el mismo formulario. Así todo el equipo carga los datos igual y la información queda en una base que se puede consultar y comparar con facturación.</p>
+
+  <div class="circuito">
+    <div class="caja"><h4>1. Formulario</h4><p><code>formulario.html</code>, se abre en Edge desde la carpeta sincronizada de Teams.</p></div>
+    <div class="flecha">›</div>
+    <div class="caja"><h4>2. Archivos</h4><p>Cada solicitud se guarda como un <b>.json</b> (los datos) y un <b>.pdf</b> (para firmar) en la carpeta <code>SOLICITUDES</code>.</p></div>
+    <div class="flecha">›</div>
+    <div class="caja"><h4>3. Base en Excel</h4><p><code>Base_Solicitudes.xlsx</code> lee todos los .json y arma el estado vigente, el historial y los pendientes.</p></div>
+  </div>
+
+  <p>Todo vive en la carpeta del equipo en Teams (canal <b>General</b>, carpeta <b>Servicios Telecomunicaciones</b>). Sincronizada en tu PC, se ve así:</p>
+  <div class="arbol">Empresa Provincial de Energia de la Provincia de Cordoba - EPEC-
+└── TELECOMUNICACIONES - Servicios Telecomunicaciones
+    ├── formulario.html          ← el formulario
+    ├── logo.png                 ← logo que usa el formulario (no borrar)
+    ├── Base_Solicitudes.xlsx    ← la base de datos
+    └── SOLICITUDES              ← acá van TODOS los .json y .pdf
+</div>
+
+  <div class="nota"><b>En pocas palabras</b>
+    Cargás la solicitud en el formulario, la guardás en <code>SOLICITUDES</code> y exportás el PDF para las firmas. Cuando querés ver la base al día, abrís el Excel y tocás <span class="menu">Datos &gt; Actualizar todo</span>.</div>
+</section>
+
+<!-- ===================== 2. INSTALACIÓN ===================== -->
+<section>
+  <h2><span class="num">2</span>Instalación (una vez por PC)</h2>
+  <p>Se hace una sola vez en cada computadora. No hay que instalar programas: solo se necesitan <b>Microsoft Edge</b> (o Chrome), <b>Excel de escritorio</b> y <b>OneDrive</b>, que ya vienen con Office.</p>
+
+  <h3>2.1 Sincronizar la carpeta del equipo</h3>
+  <ol class="pasos">
+    <li>Abrí <b>Teams</b> y andá al equipo <b>TELECOMUNICACIONES</b>, canal <b>General</b>, pestaña <b>Archivos</b>.</li>
+    <li>Entrá en la carpeta <b>Servicios Telecomunicaciones</b>.</li>
+    <li>Tocá <span class="boton">Sincronizar</span> en la barra de arriba. Si no aparece, tocá <b>Abrir en SharePoint</b> y ahí <span class="boton">Sincronizar</span>. Si el navegador pregunta si querés abrir OneDrive, aceptá.</li>
+    <li>Esperá a que termine. En el <b>Explorador de archivos</b>, a la izquierda, va a aparecer <b>Empresa Provincial de Energia de la Provincia de Cordoba - EPEC-</b> con la carpeta <b>TELECOMUNICACIONES - Servicios Telecomunicaciones</b> adentro.</li>
+  </ol>
+  <div class="ojo"><b>Usá "Sincronizar", no "Agregar acceso directo a Mis archivos"</b>
+    El Excel busca la carpeta con ese nombre exacto (<code>TELECOMUNICACIONES - Servicios Telecomunicaciones</code>) dentro de tu usuario. Si queda con otro nombre o en otro lugar, la base no la encuentra. En ese caso dejá de sincronizarla y repetí los pasos desde la carpeta <b>Servicios Telecomunicaciones</b>.</div>
+
+  <h3>2.2 Configurar OneDrive (recomendado)</h3>
+  <ol class="pasos">
+    <li>Hacé clic en la <b>nube de OneDrive</b>, abajo a la derecha en la barra de tareas.</li>
+    <li>Tocá el <b>engranaje</b> y después <b>Configuración</b>.</li>
+    <li>Buscá la opción <b>"Usar aplicaciones de Office para sincronizar los archivos de Office que abro"</b> (pestaña <b>Office</b>, o <b>Sincronización y copia de seguridad &gt; Configuración avanzada</b>) y <b>destildala</b>.</li>
+  </ol>
+  <p>Con esa opción activada, Excel intenta subir el archivo por su cuenta, choca con OneDrive y aparece el aviso <i>"Error al cargar"</i>.</p>
+
+  <h3>2.3 Acceso directo al formulario</h3>
+  <ol class="pasos">
+    <li>En la carpeta sincronizada, hacé clic derecho en <code>formulario.html</code> &gt; <b>Abrir con</b> &gt; <b>Microsoft Edge</b>.</li>
+    <li>Opcional: clic derecho en <code>formulario.html</code> &gt; <b>Mostrar más opciones</b> &gt; <b>Enviar a</b> &gt; <b>Escritorio (crear acceso directo)</b>.</li>
+  </ol>
+  <div class="importante"><b>Siempre desde la carpeta sincronizada</b>
+    No abras el formulario desde Teams ni desde SharePoint en el navegador: ahí no funciona. Tampoco lo descargues ni lo copies a otro lado, porque usarías una versión vieja cuando se actualice.</div>
+
+  <h3>2.4 Sacar la fecha y la ruta del PDF (una vez)</h3>
+  <p>La primera vez que exportes un PDF, en el cuadro de impresión de Edge entrá a <b>Más configuraciones</b> y <b>destildá "Encabezados y pies de página"</b>. Si no, el PDF sale con la fecha, la hora y la ruta del archivo en los bordes. Edge recuerda la elección.</p>
+</section>
+
+<!-- ===================== 3. CARGAR ===================== -->
+<section>
+  <h2><span class="num">3</span>Cargar una solicitud nueva</h2>
+  <p>Abrí el formulario. Arriba está la barra de botones, que no sale en el PDF:</p>
+  <figure>
+    <img src="cap_inicio.png" style="width: 88%;">
+    <figcaption>Barra de botones y sección 1 del formulario (datos de ejemplo)</figcaption>
+  </figure>
+
+  <table>
+    <tr><th>Botón</th><th>Para qué sirve</th></tr>
+    <tr><td><span class="boton">Nueva</span></td><td>Deja el formulario en blanco, con la fecha de hoy.</td></tr>
+    <tr><td><span class="boton">Abrir solicitud…</span></td><td>Abre un .json guardado para verlo, completarlo o corregirlo (sección 5).</td></tr>
+    <tr><td><span class="boton">Realizar renovación</span></td><td>Crea una Renovación, Up Grade o Down Grade a partir de la solicitud abierta (sección 6).</td></tr>
+    <tr><td><span class="boton primario">Guardar solicitud</span></td><td>Controla los campos obligatorios, guarda el .json y ofrece exportar el PDF.</td></tr>
+    <tr><td><span class="boton">Exportar PDF / Imprimir</span></td><td>Genera el PDF de nuevo (por ejemplo, después de una corrección).</td></tr>
+  </table>
+</section>
+
+<section>
+  <h3 style="margin-top: 0;">Sección por sección</h3>
+  <p>Los campos con <b>*</b> son obligatorios: el formulario no deja guardar si falta alguno y marca cuál es.</p>
+  <table>
+    <tr><th>Sección</th><th>Qué tener en cuenta</th></tr>
+    <tr><td class="ancho"><b>1. Gestión y Clasificación</b></td><td>
+      <ul style="margin: 0;">
+        <li><b>Moneda del abono</b>: Pesos o Dólares. La <b>instalación siempre es en u$s</b>.</li>
+        <li><b>Ancho de banda</b>: solo el número (ej. <code>1000</code>); el formulario le pone los puntos.</li>
+        <li><b>Internet Dinámico</b>: aparece el plan <b>S1 a S4</b>. No tiene Up Grade, Down Grade ni Renovación (aparecen en gris).</li>
+        <li><b>Internet Dedicado</b> con Up Grade, Down Grade o Renovación: aparece el <b>Techo (Mbps)</b> del vínculo.</li>
+      </ul></td></tr>
+    <tr><td class="ancho"><b>2. Datos TEL-KIT y de la Cuenta</b></td><td>
+      <ul style="margin: 0;">
+        <li><b>Cuenta N°, Persona N°, Contrato N° y Suministro N°</b> no son obligatorios: se completan después, cuando el sistema los asigna (sección 5).</li>
+        <li><b>Teléfono</b>: característica sin 0 (<code>351</code>, <code>3543</code>) y número sin 15. Entre los dos suman 10 dígitos; el guion se pone solo.</li>
+        <li>Los emails se guardan en minúscula.</li>
+      </ul></td></tr>
+    <tr><td class="ancho"><b>3. Facturación y Contrato</b></td><td>
+      <ul style="margin: 0;">
+        <li><b>3.1</b>: cuotas e importe total de la instalación, en u$s.</li>
+        <li><b>3.2</b>: el importe mensual se calcula solo (<b>precio del Mb × Mbps</b>) y el total es el importe por la cantidad de meses.</li>
+        <li><b>Las descripciones se escriben solas</b> según el servicio y el tipo de solicitud, y no se editan. Si una parte aparece <b>[entre corchetes]</b>, falta cargar ese dato (dirección, localidad, techo, etc.).</li>
+      </ul></td></tr>
+    <tr><td class="ancho"><b>4. Calificación del cliente</b></td><td>Si Veraz o Dpto. Admin. tienen <b>Antecedentes</b> o <b>Requiere Autorización</b>, se pide <b>Autorizado por</b>.</td></tr>
+    <tr><td class="ancho"><b>5. Autorizaciones</b></td><td>Se firma en papel, sobre el PDF impreso.</td></tr>
+    <tr><td class="ancho"><b>6. Instalación</b></td><td>
+      <ul style="margin: 0;">
+        <li>La localidad y la provincia se copian de la cuenta. Si la instalación es en otro lugar, escribilas a mano y dejan de copiarse.</li>
+        <li><b>Transporte de Datos</b>: se cargan los dos extremos del enlace (<b>A</b> y <b>B</b>), cada uno con su lugar y localidad.</li>
+      </ul></td></tr>
+  </table>
+
+  <figure class="recorte">
+    <img src="cap_facturacion_recorte.png" style="width: 140mm;">
+    <figcaption>Sección 3: descripciones automáticas y cálculos (300 Mbps × u$s 2,50 = u$s 750 por mes; × 12 meses = u$s 9.000)</figcaption>
+  </figure>
+</section>
+
+<!-- ===================== 4. GUARDAR Y PDF ===================== -->
+<section class="seguida">
+  <h2><span class="num">4</span>Guardar y exportar el PDF</h2>
+  <ol class="pasos">
+    <li>Tocá <span class="boton primario">Guardar solicitud</span>. Si falta algún dato obligatorio, el formulario te lleva al campo.</li>
+    <li>Se abre el cuadro para guardar. <b>La primera vez</b>, buscá la carpeta <code>SOLICITUDES</code> dentro de <b>TELECOMUNICACIONES - Servicios Telecomunicaciones</b>. Después Edge la recuerda.</li>
+    <li><b>No cambies el nombre sugerido</b> y tocá <b>Guardar</b>. El nombre sigue este formato:
+      <div class="arbol" style="white-space: normal;">Solicitud de Servicio <b>Internet Dedicado</b> - <b>Nuevo Cliente</b> - <b>COOPERATIVA DE EJEMPLO LTDA</b> - <b>300</b> Mbps - <b>Diciembre 2026</b>.json</div>
+      (servicio – tipo de solicitud – razón social – Mbps – mes y año de la fecha de contrato)</li>
+    <li>El formulario pregunta <i>"¿Exportar también en PDF?"</i>. Tocá <b>Aceptar</b>.</li>
+    <li>En el cuadro de impresión elegí <b>Destino: Guardar como PDF</b>. Revisá que en <b>Más configuraciones</b> esté destildado <b>Encabezados y pies de página</b>.</li>
+    <li>Tocá <b>Guardar</b> y guardalo en la misma carpeta <code>SOLICITUDES</code>. El nombre ya viene igual al del .json.</li>
+  </ol>
+  <div class="ojo"><b>Si Edge avisa que el archivo ya existe</b>
+    Hay otra solicitud con el mismo servicio, tipo, cliente, Mbps y mes. <b>No la reemplaces</b>: tocá <b>No</b> y agregale algo al final del nombre (por ejemplo <code>(2)</code>).</div>
+  <div class="nota"><b>Arriba del formulario</b> aparece el <b>N° de solicitud</b> (por ejemplo <code>SOL-20261210-101500-K7Q</code>). Lo asigna el formulario al guardar y no cambia aunque se edite la solicitud. Es el número que usa la base para identificarla.</div>
+</section>
+
+<!-- ===================== 5. EDITAR ===================== -->
+<section>
+  <h2><span class="num">5</span>Editar una solicitud</h2>
+  <p>Sirve para <b>completar datos que llegan después</b> (Cuenta, Persona, Contrato y <b>Suministro N°</b>) o para <b>corregir errores</b> de carga.</p>
+  <ol class="pasos">
+    <li>Tocá <span class="boton">Abrir solicitud…</span> y elegí el <b>.json</b> en la carpeta <code>SOLICITUDES</code>.</li>
+    <li>Completá o corregí lo que haga falta.</li>
+    <li>Tocá <span class="boton primario">Guardar solicitud</span>. Se guarda <b>sobre el mismo archivo</b>, sin preguntar dónde. Si Edge pregunta si permitís guardar cambios en el archivo, aceptá.</li>
+    <li>Si cambió algo que figura en el PDF, exportalo de nuevo y <b>reemplazá</b> el PDF anterior.</li>
+  </ol>
+  <p>Si cerrás el formulario con cambios sin guardar, Edge te avisa antes de salir.</p>
+  <div class="importante"><b>Editar no es renovar</b>
+    Para una Renovación, un Up Grade o un Down Grade <b>no edites la solicitud anterior</b>: se perdería el historial del suministro. Usá <span class="boton">Realizar renovación</span> (sección 6).</div>
+</section>
+
+<!-- ===================== 6. RENOVACIÓN ===================== -->
+<section>
+  <h2><span class="num">6</span>Renovación, Up Grade y Down Grade</h2>
+  <p>Se crea una <b>solicitud nueva</b> a partir de la vigente del cliente, con todos sus datos ya cargados. La solicitud original queda igual y las dos quedan vinculadas, así la base arma el historial del suministro.</p>
+  <ol class="pasos">
+    <li>Tocá <span class="boton">Abrir solicitud…</span> y elegí la <b>última solicitud vigente</b> del cliente (si ya tuvo una renovación, la más reciente).</li>
+    <li>Tocá <span class="boton">Realizar renovación</span> y confirmá.</li>
+    <li>El formulario copia todos los datos y además:
+      <ul>
+        <li>pone la <b>fecha de hoy</b>;</li>
+        <li>deja la <b>instalación (3.1) en u$s 0</b> (si en algún caso se cobra, escribí el importe);</li>
+        <li>deja vacío el <b>Tipo de Solicitud</b> y el N° de solicitud queda <i>(sin guardar)</i>.</li>
+      </ul></li>
+    <li>Elegí <b>Renovación</b>, <b>Up Grade</b> o <b>Down Grade</b>.</li>
+    <li>Cambiá lo que corresponda: Mbps, precio del Mb, techo, meses. Las descripciones se rearman solas.</li>
+    <li><span class="boton primario">Guardar solicitud</span>. Se guarda como un archivo nuevo, con su propio nombre, en <code>SOLICITUDES</code>. Exportá el PDF.</li>
+  </ol>
+  <figure>
+    <img src="cap_renovacion.png" style="width: 80%;">
+    <figcaption>Después de "Realizar renovación": arriba a la derecha dice en qué solicitud se basa y el Tipo de Solicitud queda para elegir</figcaption>
+  </figure>
+  <div class="nota"><b>Internet Dinámico</b> no tiene Renovación, Up Grade ni Down Grade. Un cambio de plan se carga como solicitud nueva.</div>
+</section>
+
+<!-- ===================== 7. EXCEL ===================== -->
+<section>
+  <h2><span class="num">7</span>Base de datos en Excel</h2>
+  <p><code>Base_Solicitudes.xlsx</code> lee todos los .json de <code>SOLICITUDES</code>. No se carga nada a mano: lo que se ve sale de las solicitudes guardadas.</p>
+  <h3>Actualizar la base</h3>
+  <ol class="pasos">
+    <li>En la carpeta sincronizada, hacé <b>doble clic</b> en <code>Base_Solicitudes.xlsx</code> para que se abra en <b>Excel de escritorio</b>.</li>
+    <li>Si aparece la barra amarilla, tocá <b>Habilitar edición</b>.</li>
+    <li><span class="menu">Datos &gt; Actualizar todo</span>.</li>
+    <li>Guardá con <b>Ctrl+G</b> y cerrá.</li>
+  </ol>
+  <div class="ojo"><b>Excel en el navegador o en Teams no actualiza los datos</b>
+    Ahí solo se puede ver la última versión guardada. Para actualizar hay que abrirlo con Excel de escritorio.</div>
+
+  <h3>Hojas</h3>
+  <table>
+    <tr><th>Hoja</th><th>Qué muestra</th></tr>
+    <tr><td><b>Estado vigente</b></td><td>Una fila por suministro con su último movimiento, ordenada por vencimiento. <b>Estado</b> en verde (Vigente) o rojo (Vencido). <b>Días para vencer</b> en amarillo si faltan 60 días o menos.</td></tr>
+    <tr><td><b>Personas</b></td><td>Datos de cada N° de Persona (de su última solicitud) y cuántos suministros y solicitudes tiene.</td></tr>
+    <tr><td><b>Historial solicitudes</b></td><td>Todas las solicitudes con todos sus datos: altas, renovaciones, up grades y down grades. Se puede filtrar por persona o suministro.</td></tr>
+    <tr><td><b>Sin suministro</b></td><td><b>Pendientes</b>: solicitudes sin N° de Suministro. Se completan como en la sección 5.</td></tr>
+    <tr><td><b>Inicio</b></td><td>Configuración e instrucciones. <b>No cambies las celdas amarillas</b>: la carpeta está escrita para que funcione en la PC de cualquiera del equipo.</td></tr>
+  </table>
+  <div class="importante"><b>No escribas en las hojas de datos</b>
+    Se reescriben cada vez que se actualiza y lo que escribas se pierde. Para corregir un dato, abrí la solicitud con el formulario y guardala de nuevo.</div>
+</section>
+
+<!-- ===================== 8. REGLAS ===================== -->
+<section>
+  <h2><span class="num">8</span>Reglas para todo el equipo</h2>
+  <ul>
+    <li><b>Una solicitud = un .json + su PDF</b>, siempre en <code>SOLICITUDES</code>. No crees subcarpetas ni guardes en Descargas o en el Escritorio.</li>
+    <li><b>No edites los .json a mano</b> (Bloc de notas, etc.): siempre con el formulario.</li>
+    <li><b>No borres solicitudes viejas</b>, aunque estén vencidas: son el historial del suministro.</li>
+    <li><b>Renovaciones, Up Grades y Down Grades</b>: siempre con <span class="boton">Realizar renovación</span> desde la última solicitud del cliente.</li>
+    <li><b>Correcciones y números que llegan después</b>: con <span class="boton">Abrir solicitud…</span> y guardar sobre el mismo archivo.</li>
+    <li><b>Solicitudes en papel</b>: se digitalizan a medida que vencen, cargando la última vigente y después sus renovaciones con <span class="boton">Realizar renovación</span>.</li>
+    <li>Revisá cada tanto la hoja <b>Sin suministro</b> del Excel y completá los números pendientes.</li>
+  </ul>
+</section>
+
+<!-- ===================== 9. PROBLEMAS ===================== -->
+<section class="seguida">
+  <h2><span class="num">9</span>Problemas frecuentes</h2>
+  <table>
+    <tr><th style="width: 36%;">Problema</th><th>Solución</th></tr>
+    <tr><td class="ancho">El formulario no muestra el logo o no guarda bien</td><td>Lo abriste desde Teams, el navegador o una copia descargada. Abrilo desde la carpeta sincronizada, con Edge o Chrome (sección 2.3).</td></tr>
+    <tr><td class="ancho">Al guardar, el archivo va a Descargas</td><td>Estás usando un navegador que no permite elegir carpeta (por ejemplo Firefox). Usá Edge o Chrome. Si ya pasó, mové el archivo a <code>SOLICITUDES</code>.</td></tr>
+    <tr><td class="ancho">No deja guardar</td><td>Falta un campo obligatorio (*) o el teléfono no tiene 10 dígitos. El formulario marca el campo.</td></tr>
+    <tr><td class="ancho">Up Grade, Down Grade y Renovación aparecen en gris</td><td>El servicio es Internet Dinámico, que no tiene esas opciones.</td></tr>
+    <tr><td class="ancho">La descripción tiene partes [entre corchetes]</td><td>Falta cargar ese dato (dirección, localidad, techo, plan, extremos A/B).</td></tr>
+    <tr><td class="ancho">El PDF sale con fecha, hora y ruta en los bordes</td><td>En el cuadro de impresión: <b>Más configuraciones</b>, destildá <b>Encabezados y pies de página</b>.</td></tr>
+    <tr><td class="ancho">El Excel queda en blanco al actualizar</td><td>Abrilo con Excel de escritorio (no en el navegador) y verificá que la carpeta esté sincronizada con el nombre correcto (sección 2.1).</td></tr>
+    <tr><td class="ancho">Excel dice "No se encontró la carpeta…"</td><td>La carpeta del equipo no está sincronizada en tu PC o quedó con otro nombre. Repetí la sección 2.1.</td></tr>
+    <tr><td class="ancho">Excel muestra "Error al cargar"</td><td>Tocá <b>Resolver</b> y quedate con la versión del servidor (el Excel no tiene datos a mano). Para que no vuelva a pasar, hacé la sección 2.2.</td></tr>
+    <tr><td class="ancho">Una solicitud nueva no aparece en el Excel</td><td>Verificá que esté en <code>SOLICITUDES</code> y que OneDrive haya terminado de sincronizar (tilde verde), y volvé a <span class="menu">Actualizar todo</span>.</td></tr>
+  </table>
+  <div class="nota"><b>¿Dudas o algo que no funciona?</b>
+    Consultá con el Departamento Servicios de Telecomunicaciones antes de modificar el formulario, el Excel o los archivos de la carpeta.</div>
+</section>
+
+</body>
+</html>
