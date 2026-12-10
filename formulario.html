@@ -2,6 +2,7 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Solicitud de Servicio Internet ISP</title>
   <style>
     /* ESTILOS GENERALES */
@@ -29,6 +30,8 @@
     .radio-group label { font-weight: normal; cursor: pointer; display: flex; align-items: center; gap: 5px; margin-bottom: 0; }
     input[type="text"], input[type="date"], input[type="number"], input[type="email"], select { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; }
     input:disabled, input[readonly] { background: #f9f9f9; border: 1px dashed #aaa; color: #555; font-weight: bold; }
+    textarea { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; font-family: inherit; font-size: 14px; resize: vertical; overflow: hidden; }
+    textarea[readonly] { background: #f9f9f9; color: #333; }
     
     /* CAJA CON SÍMBOLO DE MONEDA */
     .input-moneda { display: flex; align-items: center; }
@@ -55,23 +58,97 @@
     .firma-box { text-align: left; }
     .linea-firma { border-top: 1px solid #000; margin-top: 80px; padding-top: 5px; font-weight: bold; text-align: center; }
 
+    /* BARRA DE ACCIONES (Guardar / Abrir / Imprimir) */
+    .barra-acciones { position: sticky; top: 0; z-index: 100; max-width: 900px; margin: 0 auto 12px auto; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; background: #fff; padding: 10px 15px; border-radius: 8px; box-shadow: 0 2px 6px rgba(0,0,0,0.1); box-sizing: border-box; }
+    .barra-acciones button { padding: 8px 14px; border: 1px solid #0f5132; background: #fff; color: #0f5132; border-radius: 4px; cursor: pointer; font-weight: 600; font-family: inherit; font-size: 14px; }
+    .barra-acciones button:hover { background: #e8f5e9; }
+    .barra-acciones button.primario { background: #0f5132; color: #fff; }
+    .barra-acciones button.primario:hover { background: #0b3d26; }
+    #estado_archivo { margin-left: auto; font-size: 13px; color: #555; }
+
+    /* IDENTIFICADOR DE LA SOLICITUD */
+    .id-solicitud { text-align: center; font-size: 13px; color: #555; margin: -20px 0 25px 0; }
+
+    /* GRILLA DE 4 COLUMNAS IGUALES (Datos TEL-KIT) */
+    .fila-4-iguales { display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; margin-bottom: 15px; }
+
+    /* PANTALLAS CHICAS */
+    @media (max-width: 700px) {
+      body { padding: 8px; }
+      .contenedor { padding: 16px; }
+      .fila, .fila-3, .fila-4, .fila-4-iguales, .bloque-firma { grid-template-columns: 1fr; }
+      .radio-group { flex-wrap: wrap; }
+    }
+
     /* REGLAS PARA IMPRESIÓN (Aquí ocurre la magia del logo en cada hoja) */
+    /* Tabla contenedora: su encabezado (thead) se repite en cada hoja impresa y reserva el lugar del logo */
+    .tabla-impresion { width: 100%; border-collapse: collapse; }
+    .tabla-impresion > thead { display: none; }
+    .tabla-impresion > tbody > tr > td { padding: 0; }
+
+    @page { size: A4; margin: 10mm 12mm; }
+
     @media print {
-      body { background-color: white; padding: 0; }
-      .contenedor { box-shadow: none; padding: 0; max-width: 100%; padding-top: 50px; }
+      /* Imprimir colores de fondo aunque no esté tildado "Gráficos de fondo" */
+      html, body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      body { background-color: white; padding: 0; font-size: 12px; }
+      .contenedor { box-shadow: none; padding: 0; max-width: 100%; border-radius: 0; }
       .no-imprimir { display: none !important; }
-      fieldset { page-break-inside: avoid; }
-      
-      .logo-encabezado { 
-        position: fixed; /* Esto hace que se repita en cada hoja */
-        top: 15px; 
-        right: 20px; 
-        margin: 0; 
-      }
+
+      /* Logo en cada hoja, sin tapar contenido */
+      .logo-encabezado { position: fixed; top: 0; right: 0; margin: 0; }
+      .logo-encabezado img { max-height: 45px; }
+      .tabla-impresion > thead { display: table-header-group; }
+      .espacio-encabezado { height: 55px; }
+
+      /* Versión compacta */
+      h2 { margin: 0 0 6px 0; padding: 0 0 6px 0; font-size: 20px; }
+      .id-solicitud { margin: 0 0 10px 0; font-size: 11px; }
+      fieldset { padding: 8px 14px 10px 14px; margin-bottom: 10px; }
+      legend { font-size: 15px; }
+      .titulo-seccion { margin: 10px 0 8px 0; font-size: 12px; }
+      .fila, .fila-3, .fila-4, .fila-4-iguales { gap: 10px; margin-bottom: 8px; }
+      label { font-size: 12px; margin-bottom: 3px; }
+      input[type="text"], input[type="date"], input[type="number"], input[type="email"], select, textarea { padding: 5px 8px; font-size: 12px; }
+      .input-moneda span { padding: 5px 8px; }
+      .radio-group { margin-top: 2px; }
+      .observaciones { padding: 8px 12px; margin-top: 10px; font-size: 11px; line-height: 1.35; }
+      .observaciones ul { margin: 2px 0 6px 0; }
+      .email-boxes-container { flex-wrap: nowrap; margin-top: 4px; }
+      .email-box { width: 15px; height: 19px; font-size: 11px; }
+      .tabla-firmas { margin-top: 5px; }
+      .tabla-firmas td { height: 75px; }
+      .firmas-container { margin-top: 15px; padding-top: 15px; }
+      .bloque-firma { margin-top: 20px; }
+      .linea-firma { margin-top: 50px; }
+
+      /* Cortes de página: no partir secciones, filas ni recuadros */
+      fieldset { break-inside: avoid; }
+      .fila, .fila-3, .fila-4, .fila-4-iguales, .observaciones, .tabla-firmas, .radio-group, .email-boxes-container { break-inside: avoid; }
+      legend, .titulo-seccion { break-after: avoid; }
+
+      /* Quitar elementos que solo sirven en pantalla */
+      select { -webkit-appearance: none; appearance: none; }
+      input::-webkit-calendar-picker-indicator,
+      input::-webkit-inner-spin-button,
+      input::-webkit-outer-spin-button { display: none; -webkit-appearance: none; }
+      textarea { resize: none; field-sizing: content; height: auto !important; min-height: 0; }   /* alto según el texto */
+      ::placeholder { color: transparent; }
     }
   </style>
 </head>
 <body>
+
+<!-- BARRA DE ACCIONES (no se imprime) -->
+<div class="barra-acciones no-imprimir">
+  <button type="button" onclick="nuevaSolicitud()">Nueva</button>
+  <button type="button" onclick="abrirSolicitud()">Abrir solicitud…</button>
+  <button type="button" onclick="duplicarComoNueva()" title="Renovación, Up Grade o Down Grade de una solicitud existente">Usar como base para nueva</button>
+  <button type="button" class="primario" onclick="guardarSolicitud()">Guardar solicitud</button>
+  <button type="button" onclick="exportarPDF(nombreBaseActual())">Exportar PDF / Imprimir</button>
+  <span id="estado_archivo"></span>
+</div>
+<input type="file" id="input_abrir" accept=".json,application/json" style="display: none;" onchange="abrirDesdeInput(this)">
 
 <div class="contenedor">
   
@@ -80,7 +157,12 @@
     <img src="logo.png" alt="Logo Empresa">
   </div>
 
+  <table class="tabla-impresion">
+  <thead><tr><td><div class="espacio-encabezado"></div></td></tr></thead>
+  <tbody><tr><td>
+
   <h2>Solicitud de Servicio</h2>
+  <div class="id-solicitud">N° de solicitud: <strong id="texto_id_solicitud">(sin guardar)</strong></div>
   
   <form id="formularioEpec">
     
@@ -110,7 +192,7 @@
       <div class="fila-3">
         <div>
           <label>Fecha Contrato *</label>
-          <input type="date" id="fecha_contrato" name="fecha_contrato" required>
+          <input type="date" id="fecha_contrato" name="fecha_contrato" required onchange="actualizarFechaFirma(); calcularTotales()">
         </div>
         <div>
           <label>Relev. Técnico</label>
@@ -145,7 +227,7 @@
           </div>
         </div>
         <div>
-          <label>Moneda *</label>
+          <label>Moneda del abono * <span style="font-weight: normal; color: #666; font-size: 12px;">(la instalación siempre es en u$s)</span></label>
           <select id="moneda_mb" name="moneda_mb" required onchange="actualizarSimboloMoneda()">
             <option value="Pesos" selected>Pesos ($)</option>
             <option value="Dolares">Dólares (u$s)</option>
@@ -169,12 +251,35 @@
         </div>
       </div>
 
+      <!-- Solo Internet Dinámico -->
+      <div id="caja_plan_dinamico" style="display: none; margin-top: 15px;">
+        <label>Plan de Internet Dinámico *</label>
+        <select id="plan_dinamico" name="plan_dinamico" style="width: 150px;">
+          <option value="">Elegir...</option>
+          <option value="S1">S1</option>
+          <option value="S2">S2</option>
+          <option value="S3">S3</option>
+          <option value="S4">S4</option>
+        </select>
+      </div>
+
       <div style="margin-top: 20px;">
         <label>Tipo de Solicitud *</label>
-        <div class="radio-group">
+        <div class="radio-group" style="flex-wrap: wrap;">
           <label><input type="radio" name="tipo_solicitud" value="Nuevo Cliente" required> Nuevo Cliente</label>
           <label><input type="radio" name="tipo_solicitud" value="Nuevo Producto"> Nuevo Producto</label>
           <label><input type="radio" name="tipo_solicitud" value="Up Grade"> Up Grade</label>
+          <label><input type="radio" name="tipo_solicitud" value="Down Grade"> Down Grade</label>
+          <label><input type="radio" name="tipo_solicitud" value="Renovación"> Renovación</label>
+        </div>
+      </div>
+
+      <!-- Solo Internet Dedicado con Renovación / Up Grade / Down Grade -->
+      <div id="caja_techo" style="display: none; margin-top: 20px;">
+        <label>Vínculo hasta (techo) *</label>
+        <div class="input-moneda" style="max-width: 250px;">
+          <input type="text" id="techo_mbps" name="techo_mbps" placeholder="Ej: 2.000" oninput="formatearAnchoBanda(this)">
+          <span style="border-radius: 0 4px 4px 0; border: 1px solid #ccc; border-left: none;">Mbps</span>
         </div>
       </div>
     </fieldset>
@@ -186,10 +291,11 @@
       <legend>2. Datos TEL-KIT y Datos de la Cuenta</legend>
       
       <div class="titulo-seccion" style="margin-top: 0;">DATOS TEL-KIT</div>
-      <div class="fila-3">
+      <div class="fila-4-iguales">
         <div><label>Cuenta N° *</label><input type="text" name="cuenta_n" required></div>
         <div><label>Persona N° *</label><input type="text" name="persona_n" required></div>
         <div><label>Contrato N° *</label><input type="text" name="contrato_n" required></div>
+        <div><label>Suministro N°</label><input type="text" name="suministro_n" placeholder="Se completa al asignarse"></div>
       </div>
 
       <div style="margin-bottom: 25px;">
@@ -201,7 +307,7 @@
         </div>
       </div>
 
-      <div class="titulo-seccion">1. DATOS DE LA CUENTA (Dpto. Comercial)</div>
+      <div class="titulo-seccion">DATOS DE LA CUENTA (Dpto. Comercial)</div>
       
       <div class="fila">
         <div><label>Razón Social *</label><input type="text" id="razon_social" name="razon_social" required oninput="espejarDatos()"></div>
@@ -285,8 +391,8 @@
     <fieldset>
       <legend>3. Detalles de Facturación y Contrato</legend>
       
-      <!-- 2.1 CARGOS A FACTURAR (CUOTAS) -->
-      <div class="titulo-seccion" style="margin-top: 0;">2.1 Cargos a Facturar (Dpto. Comercial)</div>
+      <!-- 3.1 CARGOS A FACTURAR (CUOTAS) -->
+      <div class="titulo-seccion" style="margin-top: 0;">3.1 Cargos a Facturar (Dpto. Comercial)</div>
       <div class="fila-4" style="align-items: start;">
         <div>
           <label>Cuotas *</label>
@@ -298,7 +404,7 @@
         </div>
         <div>
           <label>Descripción *</label>
-          <input type="text" name="desc_21" required>
+          <textarea id="desc_21" name="desc_21" rows="3" required data-guardar="si"></textarea>
         </div>
         <div>
           <label>Importe Total *</label>
@@ -326,8 +432,8 @@
         </div>
       </div>
 
-      <!-- 2.2 CARGO POR ABONOS -->
-      <div class="titulo-seccion">2.2 Cargo por Abonos de Servicios</div>
+      <!-- 3.2 CARGO POR ABONOS -->
+      <div class="titulo-seccion">3.2 Cargo por Abonos de Servicios</div>
       <div class="fila-4">
         <div>
           <label>Cantidad (Meses) *</label>
@@ -340,26 +446,26 @@
         </div>
         <div>
           <label>Descripción *</label>
-          <input type="text" name="desc_22" required>
+          <textarea id="desc_22" name="desc_22" rows="3" required data-guardar="si"></textarea>
         </div>
         <div>
           <label>Importe *</label>
           <div class="input-moneda">
-            <span>u$s</span>
+            <span class="simbolo-abono">$</span>
             <input type="number" id="imp_22" name="imp_22" step="0.01" required oninput="calcularTotales()">
           </div>
         </div>
         <div>
           <label>Total</label>
           <div class="input-moneda">
-            <span>u$s</span>
+            <span class="simbolo-abono">$</span>
             <input type="text" id="tot_22" name="tot_22" readonly tabindex="-1">
           </div>
         </div>
       </div>
 
-      <!-- 2.4 DURACIÓN Y VALOR TOTAL -->
-      <div class="titulo-seccion">2.4 Duración y Valor Total del Contrato</div>
+      <!-- 3.3 DURACIÓN Y VALOR TOTAL -->
+      <div class="titulo-seccion">3.3 Duración y Valor Total del Contrato</div>
       
       <div class="fila-3">
         <div>
@@ -376,7 +482,7 @@
         <div>
           <label>Cargos por Abonos de Servicios *</label>
           <div class="input-moneda">
-            <span>u$s</span>
+            <span class="simbolo-abono">$</span>
             <input type="text" id="cargos_abonos" name="cargos_abonos" readonly required>
           </div>
         </div>
@@ -391,7 +497,7 @@
           <!-- COLOR: Verde oscuro para el Valor Total -->
           <label style="color: #0f5132;">Valor Total del Contrato</label>
           <div class="input-moneda">
-            <span style="background: #0f5132; color: white; border-color: #0f5132;">u$s</span>
+            <span id="simbolo_total" style="background: #0f5132; color: white; border-color: #0f5132;">u$s</span>
             <input type="text" id="valor_total_contrato" name="valor_total_contrato" readonly style="font-weight: bold; border-color: #0f5132; background-color: #e8f5e9;">
           </div>
         </div>
@@ -401,13 +507,15 @@
       <div class="observaciones">
         <h4>Precios</h4>
         <ul>
-          <li>Son en Dólares Estadounidenses y se mantendrán durante toda la vigencia del contrato.</li>
+          <li class="solo-usd">Son en Dólares Estadounidenses y se mantendrán durante toda la vigencia del contrato.</li>
+          <li class="solo-ars">El cargo de instalación es en Dólares Estadounidenses y los abonos mensuales en Pesos Argentinos. Se mantendrán durante toda la vigencia del contrato.</li>
           <li>No incluyen IVA, impuesto, tasa, cargo o contribución alguna, presente o futuro, los que de ser aplicables estarán a cargo del Cliente y serán incluidos en las facturas mensuales.</li>
         </ul>
         
         <h4>Facturación</h4>
         <ul>
-          <li>Toda la facturación se emitirá en pesos a la cotización del dólar transferencia vendedor del Banco de la Nación Argentina al cierre de las operaciones del día inmediato anterior a la fecha de emisión de la factura.</li>
+          <li class="solo-usd">Toda la facturación se emitirá en pesos a la cotización del dólar transferencia vendedor del Banco de la Nación Argentina al cierre de las operaciones del día inmediato anterior a la fecha de emisión de la factura.</li>
+          <li class="solo-ars">Los cargos expresados en Dólares Estadounidenses se facturarán en pesos a la cotización del dólar transferencia vendedor del Banco de la Nación Argentina al cierre de las operaciones del día inmediato anterior a la fecha de emisión de la factura.</li>
           <li>El Cargo Mensual se facturará por “mes adelantado”.</li>
         </ul>
 
@@ -419,10 +527,10 @@
     </fieldset>
 
     <!-- ========================================== -->
-    <!-- SECCIÓN 3: CALIFICACIÓN DEL CLIENTE        -->
+    <!-- SECCIÓN 4: CALIFICACIÓN DEL CLIENTE        -->
     <!-- ========================================== -->
     <fieldset>
-      <legend>3. Calificación del cliente</legend>
+      <legend>4. Calificación del cliente</legend>
       <div class="fila">
         <div>
           <label>Veraz <span style="font-weight: normal; color: #666;">(Fecha: _____/_____/________)</span></label>
@@ -450,10 +558,10 @@
     </fieldset>
 
     <!-- ========================================== -->
-    <!-- SECCIÓN 4: AUTORIZACIONES                  -->
+    <!-- SECCIÓN 5: AUTORIZACIONES                  -->
     <!-- ========================================== -->
     <fieldset>
-      <legend>4. Autorizaciones</legend>
+      <legend>5. Autorizaciones</legend>
       <table class="tabla-firmas">
         <tr>
           <th style="width: 33.3%;">Sector Comercial</th>
@@ -494,22 +602,65 @@
         </div>
       </div>
 
+      <!-- Internet Dedicado / Dinámico: un solo lugar de instalación -->
+      <div id="caja_lugar_unico">
+        <div class="fila">
+          <div>
+            <label>Dirección de instalación *</label>
+            <input type="text" id="direccion_instalacion" name="direccion_instalacion" placeholder="Calle y número o referencia del sitio">
+          </div>
+          <div>
+            <label>Localidad de instalación * <span style="font-weight: normal; color: #666; font-size: 12px;">(se copia de la cuenta, se puede cambiar)</span></label>
+            <input type="text" id="localidad_instalacion" name="localidad_instalacion" oninput="marcarManual(this)">
+          </div>
+        </div>
+      </div>
+
+      <!-- Transporte de Datos: enlace entre dos extremos -->
+      <div id="caja_extremos" style="display: none;">
+        <div class="fila">
+          <div>
+            <label>Extremo A: lugar / dirección *</label>
+            <input type="text" id="extremo_a_lugar" name="extremo_a_lugar">
+          </div>
+          <div>
+            <label>Extremo A: localidad *</label>
+            <input type="text" id="extremo_a_localidad" name="extremo_a_localidad">
+          </div>
+        </div>
+        <div class="fila">
+          <div>
+            <label>Extremo B: lugar / dirección *</label>
+            <input type="text" id="extremo_b_lugar" name="extremo_b_lugar">
+          </div>
+          <div>
+            <label>Extremo B: localidad *</label>
+            <input type="text" id="extremo_b_localidad" name="extremo_b_localidad">
+          </div>
+        </div>
+      </div>
+
       <div class="fila">
         <div>
           <label>Coordenadas *</label>
           <input type="text" name="coordenadas" required placeholder="Ej: -31.4201, -64.1888">
         </div>
         <div>
-          <label>Localidad</label>
-          <input type="text" id="localidad_instalacion" name="localidad_instalacion" readonly placeholder="Auto-completado" style="background-color: #f9f9f9; color: #555;">
+          <label>Provincia de instalación *</label>
+          <select id="provincia_instalacion" name="provincia_instalacion" required onchange="marcarManual(this)">
+            <option value="Córdoba">Córdoba</option>
+            <option value="Buenos Aires">Buenos Aires</option>
+            <option value="Catamarca">Catamarca</option>
+            <option value="La Pampa">La Pampa</option>
+            <option value="La Rioja">La Rioja</option>
+            <option value="San Luis">San Luis</option>
+            <option value="Santa Fe">Santa Fe</option>
+            <option value="Santiago del Estero">Santiago del Estero</option>
+          </select>
         </div>
       </div>
 
       <div class="fila">
-        <div>
-          <label>Provincia</label>
-          <input type="text" id="provincia_instalacion" name="provincia_instalacion" readonly placeholder="Auto-completado" style="background-color: #f9f9f9; color: #555;">
-        </div>
         <div>
           <label>Equipamiento U.M. *</label>
           <div class="radio-group">
@@ -517,11 +668,10 @@
             <label><input type="radio" name="equipamiento_um" value="Provee EPEC"> Provee EPEC</label>
           </div>
         </div>
-      </div>
-
-      <div style="margin-top: 15px;">
-        <label>N° de direcciones IP asignadas *</label>
-        <input type="number" name="ip_asignadas" min="0" max="64" step="1" required placeholder="0 - 64" style="width: 150px;">
+        <div>
+          <label>N° de direcciones IP asignadas *</label>
+          <input type="number" name="ip_asignadas" min="0" max="64" step="1" required placeholder="0 - 64" style="width: 150px;">
+        </div>
       </div>
     </fieldset>
 
@@ -563,6 +713,8 @@
     </div>
 
   </form>
+  </td></tr></tbody>
+  </table>
 </div>
 
 <!-- ========================================== -->
@@ -571,32 +723,36 @@
 <script>
   // 1. Inicialización al cargar la página
   document.addEventListener("DOMContentLoaded", function() {
-    const campoFecha = document.getElementById('fecha_contrato');
-    const hoy = new Date();
-    
-    const formatoLocal = hoy.getFullYear() + '-' + String(hoy.getMonth() + 1).padStart(2, '0') + '-' + String(hoy.getDate()).padStart(2, '0');
-    campoFecha.value = formatoLocal;
-    
-    const fechaVisual = String(hoy.getDate()).padStart(2, '0') + '/' + String(hoy.getMonth() + 1).padStart(2, '0') + '/' + hoy.getFullYear();
-    document.getElementById('texto_fecha_actual').innerText = fechaVisual;
+    const form = document.getElementById('formularioEpec');
 
-    actualizarCuadraditos('', 'cajas-domicilio');
-    actualizarCuadraditos('', 'cajas-tecnico');
-    actualizarCuadraditos('', 'cajas-comercial');
+    // Nunca "enviar" el formulario (recargaría la página y se perderían los datos)
+    form.addEventListener('submit', function(e) { e.preventDefault(); });
 
-    espejarDatos(); 
+    // Avisar si se cierra la página con cambios sin guardar
+    // Cualquier cambio: recalcular lo que depende de otros campos y marcar cambios sin guardar
+    form.addEventListener('input', function() { refrescarFormulario(); marcarCambios(true); });
+    form.addEventListener('change', function() { refrescarFormulario(); marcarCambios(true); });
+    window.addEventListener('beforeunload', function(e) {
+      if (hayCambiosSinGuardar) { e.preventDefault(); e.returnValue = ''; }
+    });
+
+    document.getElementById('fecha_contrato').value = fechaISO(new Date());
+    refrescarFormulario();
+    marcarCambios(false);
   });
 
   // 1.1 Actualizar Símbolo de Moneda
+  // La moneda elegida aplica al precio del Mb y a los abonos. La instalación (3.1) siempre es en u$s.
   function actualizarSimboloMoneda() {
-    const selector = document.getElementById('moneda_mb');
-    const simbolo = document.getElementById('simbolo_moneda_mb');
-    
-    if (selector.value === 'Dolares') {
-      simbolo.innerText = 'u$s';
-    } else {
-      simbolo.innerText = '$';
-    }
+    const enDolares = document.getElementById('moneda_mb').value === 'Dolares';
+    const simbolo = enDolares ? 'u$s' : '$';
+
+    document.getElementById('simbolo_moneda_mb').innerText = simbolo;
+    document.querySelectorAll('.simbolo-abono').forEach(function(s) { s.innerText = simbolo; });
+
+    // Condiciones de precios/facturación según la moneda
+    document.querySelectorAll('.solo-usd').forEach(function(el) { el.style.display = enDolares ? '' : 'none'; });
+    document.querySelectorAll('.solo-ars').forEach(function(el) { el.style.display = enDolares ? 'none' : ''; });
   }
 
   // Función para dar formato de moneda con separador de miles
@@ -663,30 +819,59 @@
   }
 
   // 6. MOTOR DE CÁLCULO ACTUALIZADO
+  // Valores calculados del contrato (se usan en pantalla y se guardan en la base)
+  function obtenerCalculos() {
+    const cuotas = parseInt(document.getElementById('cant_21').value) || 1;
+    const cargoUnico = parseFloat(document.getElementById('imp_21').value) || 0;
+    const meses = parseInt(document.getElementById('cant_22').value) || 0;
+    const abonoMensual = parseFloat(document.getElementById('imp_22').value) || 0;
+    const fechaContrato = document.getElementById('fecha_contrato').value;
+    const abonoEnDolares = document.getElementById('moneda_mb').value === 'Dolares';
+
+    return {
+      // Instalación / cargos por única vez: siempre en dólares
+      cargos_unica_vez_usd: redondear(cargoUnico),
+      cuotas_cargo_unico: cuotas,
+      cuota_cargo_unico_usd: redondear(cargoUnico / cuotas),
+      // Abonos: en la moneda elegida
+      moneda_abono: abonoEnDolares ? 'USD' : 'ARS',
+      abono_mensual: redondear(abonoMensual),
+      plazo_meses: meses,
+      abonos_total: redondear(abonoMensual * meses),
+      // Solo se suman si todo está en la misma moneda
+      valor_total_contrato_usd: abonoEnDolares ? redondear(cargoUnico + abonoMensual * meses) : null,
+      vigencia_desde: fechaContrato || null,
+      vencimiento: (fechaContrato && meses > 0) ? sumarMeses(fechaContrato, meses) : null
+    };
+  }
+
   function calcularTotales() {
-    let cuotas21 = parseInt(document.getElementById('cant_21').value) || 1;
-    let importeTotal21 = parseFloat(document.getElementById('imp_21').value) || 0;
-    let subtotal21 = importeTotal21 / cuotas21;
-    
-    document.getElementById('sub_21').value = formatearMonedaVisual(subtotal21);
-    document.getElementById('tot_21').value = formatearMonedaVisual(importeTotal21);
+    const c = obtenerCalculos();
 
-    let cant22 = parseInt(document.getElementById('cant_22').value) || 0;
-    let imp22 = parseFloat(document.getElementById('imp_22').value) || 0;
-    let tot22 = cant22 * imp22;
-    document.getElementById('tot_22').value = formatearMonedaVisual(tot22);
+    document.getElementById('sub_21').value = formatearMonedaVisual(c.cuota_cargo_unico_usd);
+    document.getElementById('tot_21').value = formatearMonedaVisual(c.cargos_unica_vez_usd);
+    document.getElementById('tot_22').value = formatearMonedaVisual(c.abonos_total);
 
-    let textoMeses = cant22 > 0 ? cant22 + ' Meses' : '';
+    const textoMeses = c.plazo_meses > 0 ? c.plazo_meses + ' Meses' : '';
     document.getElementById('plazo_contrato').value = textoMeses;
     document.getElementById('duracion_contrato').value = textoMeses;
-    
-    document.getElementById('cargos_abonos').value = formatearMonedaVisual(tot22);
 
-    let cargosUnicaVez = importeTotal21;
-    document.getElementById('cargos_unica_vez').value = formatearMonedaVisual(cargosUnicaVez);
-    
-    let valorTotal = cargosUnicaVez + tot22;
-    document.getElementById('valor_total_contrato').value = formatearMonedaVisual(valorTotal);
+    document.getElementById('cargos_abonos').value = formatearMonedaVisual(c.abonos_total);
+    document.getElementById('cargos_unica_vez').value = formatearMonedaVisual(c.cargos_unica_vez_usd);
+
+    // Valor total: en dólares se suma; en pesos se muestran las dos monedas por separado
+    const simboloTotal = document.getElementById('simbolo_total');
+    const valorTotal = document.getElementById('valor_total_contrato');
+    if (c.moneda_abono === 'USD') {
+      simboloTotal.style.display = '';
+      valorTotal.value = formatearMonedaVisual(c.valor_total_contrato_usd);
+    } else {
+      simboloTotal.style.display = 'none';
+      const fmt = function(n) { return n.toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
+      valorTotal.value = (c.cargos_unica_vez_usd > 0 || c.abonos_total > 0)
+        ? 'u$s ' + fmt(c.cargos_unica_vez_usd) + ' + $ ' + fmt(c.abonos_total)
+        : '';
+    }
   }
 
   // 7. Lógica: Calificación del Cliente (Sección 3)
@@ -738,8 +923,16 @@
     const localidadComercial = document.getElementById('localidad_comercial').value;
     const provinciaComercial = document.getElementById('provincia_comercial').value;
 
-    document.getElementById('localidad_instalacion').value = localidadComercial;
-    document.getElementById('provincia_instalacion').value = provinciaComercial;
+    // Localidad/provincia de instalación: se copian de la cuenta salvo que se hayan cambiado a mano
+    const locInst = document.getElementById('localidad_instalacion');
+    const provInst = document.getElementById('provincia_instalacion');
+    if (document.getElementById('caja_lugar_unico').style.display === 'none') {
+      locInst.value = '';                       // Transporte de Datos: se usan los extremos A/B
+      locInst.dataset.manual = '';
+    } else if (!locInst.dataset.manual) {
+      locInst.value = localidadComercial;
+    }
+    if (!provInst.dataset.manual) provInst.value = provinciaComercial;
 
     const textoFirma = document.getElementById('texto_nombre_empresa');
     if (razonSocial.trim() !== '') {
@@ -747,6 +940,400 @@
     } else {
       textoFirma.innerText = '___________________________';
     }
+  }
+
+  // ==========================================================
+  // 10. GUARDAR / ABRIR SOLICITUDES (archivos .json)
+  // Cada solicitud se guarda como un archivo en la carpeta de Teams.
+  // El Excel de base de datos lee esa carpeta con Power Query.
+  // ==========================================================
+  const VERSION_FORMATO = 1;
+  const CAMPOS_NUMERICOS = ['precio_mb', 'cant_21', 'imp_21', 'cant_22', 'imp_22', 'ip_asignadas'];
+  const CAMPOS_MBPS = ['ancho_banda', 'techo_mbps'];   // se muestran con separador de miles, se guardan como número
+
+  let idSolicitudActual = null;   // ID de la solicitud abierta (null = todavía no se guardó)
+  let idSolicitudOrigen = null;   // Solicitud de la que se partió (renovación / up grade / down grade)
+  let archivoActual = null;       // Archivo abierto (solo Edge/Chrome), para sobrescribirlo al guardar
+  let hayCambiosSinGuardar = false;
+
+  function redondear(n) { return Math.round(n * 100) / 100; }
+
+  function fechaISO(d) {
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+
+  // Suma meses a una fecha 'AAAA-MM-DD'. Si el día no existe (ej. 31/02) usa el último día del mes.
+  function sumarMeses(iso, meses) {
+    const [a, m, d] = iso.split('-').map(Number);
+    let f = new Date(a, m - 1 + meses, d);
+    if (f.getDate() !== d) f = new Date(a, m + meses, 0);
+    return fechaISO(f);
+  }
+
+  // La fecha de la zona de firmas es la Fecha de Contrato
+  function actualizarFechaFirma() {
+    const partes = document.getElementById('fecha_contrato').value.split('-');
+    document.getElementById('texto_fecha_actual').innerText =
+      partes.length === 3 ? partes[2] + '/' + partes[1] + '/' + partes[0] : '____/____/________';
+  }
+
+  function marcarCambios(valor) { hayCambiosSinGuardar = valor; }
+
+  function mostrarEstado(texto) { document.getElementById('estado_archivo').innerText = texto; }
+
+  // Recalcula todo lo que depende de otros campos (al iniciar o después de abrir un archivo)
+  function refrescarFormulario() {
+    const form = document.getElementById('formularioEpec');
+    actualizarSimboloMoneda();
+    alternarOtroAgente();
+    verificarCalificacion();
+    verificarDomicilio();
+    actualizarSegunServicio();
+    espejarDatos();
+    calcularTotales();
+    actualizarDescripciones();
+    actualizarFechaFirma();
+    actualizarCuadraditos(form.elements['correo_domicilio'].value, 'cajas-domicilio');
+    actualizarCuadraditos(form.elements['correo_tecnico'].value, 'cajas-tecnico');
+    actualizarCuadraditos(form.elements['correo_comercial'].value, 'cajas-comercial');
+    document.getElementById('texto_id_solicitud').innerText = idSolicitudActual || '(sin guardar)';
+  }
+
+  // Lee los campos cargados con formato uniforme (números como números, vacíos como null)
+  function recolectarCampos() {
+    const form = document.getElementById('formularioEpec');
+    const datos = {};
+    for (const el of form.elements) {
+      // los campos calculados no se guardan (se recalculan), salvo los marcados con data-guardar
+      if (!el.name || el.disabled || (el.readOnly && !el.dataset.guardar)) continue;
+      if (el.type === 'radio') {
+        if (!(el.name in datos)) datos[el.name] = null;
+        if (el.checked) datos[el.name] = el.value;
+      } else if (CAMPOS_MBPS.includes(el.name)) {
+        const n = parseInt(el.value.replace(/\D/g, ''), 10);
+        datos[el.name] = isNaN(n) ? null : n;
+      } else if (CAMPOS_NUMERICOS.includes(el.name)) {
+        const n = parseFloat(el.value);
+        datos[el.name] = isNaN(n) ? null : n;
+      } else {
+        let v = el.value.trim();
+        if (el.type === 'email') v = v.toLowerCase();
+        datos[el.name] = v === '' ? null : v;
+      }
+    }
+    return datos;
+  }
+
+  function generarIdSolicitud() {
+    const d = new Date();
+    const p = n => String(n).padStart(2, '0');
+    const azar = Math.random().toString(36).slice(2, 5).toUpperCase();
+    return 'SOL-' + d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + '-' + p(d.getHours()) + p(d.getMinutes()) + p(d.getSeconds()) + '-' + azar;
+  }
+
+  function nombreArchivo(registro) {
+    const persona = registro.datos.persona_n ? 'P' + registro.datos.persona_n.replace(/[^\w-]/g, '') : 'P-sin-nro';
+    const razon = (registro.datos.razon_social || '')
+      .normalize('NFD').replace(/[̀-ͯ]/g, '')
+      .replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
+    return [registro.id_solicitud, persona, razon].filter(Boolean).join('_') + '.json';
+  }
+
+  function descargarArchivo(contenido, nombre) {
+    const url = URL.createObjectURL(new Blob([contenido], { type: 'application/json' }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = nombre;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
+  }
+
+  async function guardarSolicitud() {
+    const form = document.getElementById('formularioEpec');
+    if (!form.reportValidity()) return;
+
+    const registro = {
+      tipo_registro: 'solicitud_servicio',
+      version_formato: VERSION_FORMATO,
+      id_solicitud: idSolicitudActual || generarIdSolicitud(),
+      solicitud_origen: idSolicitudOrigen,
+      guardado: new Date().toISOString(),
+      datos: recolectarCampos(),
+      calculado: obtenerCalculos()
+    };
+    const contenido = JSON.stringify(registro, null, 2);
+    const nombre = nombreArchivo(registro);
+    let nombreGuardado = null;
+
+    try {
+      if (window.showSaveFilePicker) {
+        // Edge / Chrome: permite elegir la carpeta de Teams y sobrescribir el mismo archivo después
+        if (!archivoActual) {
+          archivoActual = await window.showSaveFilePicker({
+            suggestedName: nombre,
+            types: [{ description: 'Solicitud de servicio', accept: { 'application/json': ['.json'] } }]
+          });
+        }
+        const escritor = await archivoActual.createWritable();
+        await escritor.write(contenido);
+        await escritor.close();
+        mostrarEstado('Guardado: ' + archivoActual.name);
+      } else {
+        descargarArchivo(contenido, nombre);
+        mostrarEstado('Descargado: ' + nombre + ' (movelo a la carpeta de Teams)');
+      }
+      idSolicitudActual = registro.id_solicitud;
+      document.getElementById('texto_id_solicitud').innerText = idSolicitudActual;
+      marcarCambios(false);
+      nombreGuardado = archivoActual ? archivoActual.name : nombre;
+    } catch (e) {
+      if (e.name !== 'AbortError') alert('No se pudo guardar la solicitud: ' + e.message);
+    }
+
+    if (nombreGuardado && confirm('Solicitud guardada.\n¿Exportar también en PDF?')) {
+      exportarPDF(nombreGuardado.replace(/\.json$/i, ''));
+    }
+  }
+
+  // ==========================================================
+  // 12. CAMPOS SEGÚN TIPO DE SERVICIO Y DESCRIPCIONES AUTOMÁTICAS (3.1 / 3.2)
+  // ==========================================================
+  function valorRadio(nombre) {
+    const r = document.querySelector('input[name="' + nombre + '"]:checked');
+    return r ? r.value : '';
+  }
+
+  function esAlta(tipoSolicitud) {
+    return tipoSolicitud === 'Nuevo Cliente' || tipoSolicitud === 'Nuevo Producto';
+  }
+
+  function esCambio(tipoSolicitud) {
+    return tipoSolicitud === 'Renovación' || tipoSolicitud === 'Up Grade' || tipoSolicitud === 'Down Grade';
+  }
+
+  // Muestra u oculta un bloque; sus campos son obligatorios solo si se ve, y se vacían al ocultarse
+  function mostrarCaja(idCaja, mostrar, idsCampos) {
+    document.getElementById(idCaja).style.display = mostrar ? '' : 'none';
+    for (const id of idsCampos) {
+      const el = document.getElementById(id);
+      el.required = mostrar;
+      if (!mostrar) { el.value = ''; el.dataset.manual = ''; }
+    }
+  }
+
+  function actualizarSegunServicio() {
+    const servicio = valorRadio('tipo_servicio');
+
+    // Internet Dinámico no tiene Renovación / Up Grade / Down Grade
+    document.querySelectorAll('input[name="tipo_solicitud"]').forEach(function(r) {
+      const noPermitido = servicio === 'Internet Dinámico' && esCambio(r.value);
+      r.disabled = noPermitido;
+      if (noPermitido) r.checked = false;
+      r.parentElement.style.opacity = noPermitido ? '0.4' : '';
+    });
+
+    const tipo = valorRadio('tipo_solicitud');
+    const transporte = servicio === 'Transporte de Datos';
+
+    mostrarCaja('caja_plan_dinamico', servicio === 'Internet Dinámico', ['plan_dinamico']);
+    mostrarCaja('caja_techo', servicio === 'Internet Dedicado' && esCambio(tipo), ['techo_mbps']);
+    mostrarCaja('caja_extremos', transporte, ['extremo_a_lugar', 'extremo_a_localidad', 'extremo_b_lugar', 'extremo_b_localidad']);
+    mostrarCaja('caja_lugar_unico', !transporte, ['direccion_instalacion', 'localidad_instalacion']);
+  }
+
+  // Texto de un campo, o una marca [entre corchetes] si todavía no se cargó
+  function textoCampo(id, faltante) {
+    const v = document.getElementById(id).value.trim();
+    return v !== '' ? v : '[' + faltante + ']';
+  }
+
+  // Devuelve { d21, d22 } con los textos estándar, o null si la combinación no tiene texto definido
+  function generarDescripciones() {
+    const servicio = valorRadio('tipo_servicio');
+    const tipo = valorRadio('tipo_solicitud');
+
+    const mbps = textoCampo('ancho_banda', 'ancho de banda') + ' Mbps';
+    const lugar = textoCampo('direccion_instalacion', 'dirección de instalación') + ', ' + textoCampo('localidad_instalacion', 'localidad');
+    const enlace = 'entre ' + textoCampo('extremo_a_lugar', 'extremo A') + ', ' + textoCampo('extremo_a_localidad', 'localidad A') +
+                   ' y ' + textoCampo('extremo_b_lugar', 'extremo B') + ', ' + textoCampo('extremo_b_localidad', 'localidad B');
+
+    if (servicio === 'Internet Dedicado' && esAlta(tipo)) {
+      return {
+        d21: 'Habilitación y puesta en funcionamiento de un port ubicado en ' + lugar + ', incluye configuración de equipamiento, administración de direcciones, puesta en marcha y pruebas de conectividad.',
+        d22: 'Abono mensual Servicio Internet ' + mbps
+      };
+    }
+    if (servicio === 'Internet Dedicado' && esCambio(tipo)) {
+      return {
+        d21: 'Renovación del Servicio de Internet Dedicado en ' + lugar,
+        d22: 'Abono Mensual de Servicio de Internet Dedicado con ancho de banda ' + mbps + ' (Vínculo hasta ' + textoCampo('techo_mbps', 'techo') + ' Mbps)'
+      };
+    }
+    if (servicio === 'Internet Dinámico' && esAlta(tipo)) {
+      const plan = textoCampo('plan_dinamico', 'plan S1/S2/S3/S4');
+      return {
+        d21: 'Habilitación de Servicio de Internet ' + plan + ' de la nave ubicada en ' + lugar + ', incluye configuración de equipamiento, administración de direcciones, puesta en marcha y pruebas de conectividad.',
+        d22: 'Abono Mensual Servicio Internet ' + plan
+      };
+    }
+    if (servicio === 'Transporte de Datos' && esAlta(tipo)) {
+      return {
+        d21: 'Obra e instalación de un tendido de fibra óptica y la habilitación de Servicios de Transporte de Datos mediante un enlace de fibra óptica ' + enlace + '.',
+        d22: 'Abono Mensual de Servicio de Enlace Transparente para Transmisión de Datos con un piso de ' + mbps + ', ' + enlace + '.'
+      };
+    }
+    if (servicio === 'Transporte de Datos' && esCambio(tipo)) {
+      return {
+        d21: 'Habilitación de ' + tipo + ' Servicio Enlace Transparente para Transmisión de Datos con ' + mbps + ', ' + enlace + '.',
+        d22: 'Abono Mensual de Servicio de Enlace Transparente para Transmisión de Datos con ancho de banda ' + mbps + '. Se facturará un piso de ' + mbps + ' y el excedente según el 95 percentil del mes.'
+      };
+    }
+    return null;
+  }
+
+  // Con texto estándar: se completa solo y no se edita. Sin texto estándar: se escribe a mano.
+  function actualizarDescripciones() {
+    const d = generarDescripciones();
+    const campos = [['desc_21', d ? d.d21 : null], ['desc_22', d ? d.d22 : null]];
+    for (const [id, texto] of campos) {
+      const el = document.getElementById(id);
+      if (texto) {
+        el.value = texto;
+        el.readOnly = true;
+        el.dataset.auto = '1';
+      } else {
+        if (el.dataset.auto) el.value = '';   // borrar un texto automático que ya no corresponde
+        el.readOnly = false;
+        el.dataset.auto = '';
+      }
+      el.style.height = 'auto';
+      el.style.height = (el.scrollHeight + 2) + 'px';
+    }
+  }
+
+  // Localidad/provincia de instalación cambiada a mano: deja de copiarse de la cuenta
+  function marcarManual(el) {
+    el.dataset.manual = el.value.trim() !== '' ? '1' : '';
+  }
+
+  function limpiarMarcas() {
+    ['localidad_instalacion', 'provincia_instalacion'].forEach(function(id) { document.getElementById(id).dataset.manual = ''; });
+    ['desc_21', 'desc_22'].forEach(function(id) { document.getElementById(id).dataset.auto = ''; });
+  }
+
+  // ==========================================================
+  // 11. EXPORTAR PDF
+  // Usa el diálogo de impresión del navegador: elegir destino "Guardar como PDF"
+  // (o "Microsoft Print to PDF"). Edge/Chrome usan el título de la página como
+  // nombre sugerido del PDF, así que se pone temporalmente el nombre de la solicitud.
+  // ==========================================================
+  function nombreBaseActual() {
+    if (archivoActual) return archivoActual.name.replace(/\.json$/i, '');
+    if (idSolicitudActual) {
+      return nombreArchivo({ id_solicitud: idSolicitudActual, datos: recolectarCampos() }).replace(/\.json$/i, '');
+    }
+    return null;
+  }
+
+  function exportarPDF(nombreBase) {
+    const tituloOriginal = document.title;
+    if (nombreBase) document.title = nombreBase;
+    window.addEventListener('afterprint', function() { document.title = tituloOriginal; }, { once: true });
+    window.print();
+  }
+
+  function cargarRegistro(registro) {
+    if (!registro || registro.tipo_registro !== 'solicitud_servicio' || !registro.datos) {
+      throw new Error('El archivo no es una solicitud de servicio válida.');
+    }
+    const form = document.getElementById('formularioEpec');
+    form.reset();
+    limpiarMarcas();
+    for (const [nombre, valor] of Object.entries(registro.datos)) {
+      const el = form.elements[nombre];   // para radios devuelve el grupo, y .value marca la opción
+      if (!el) continue;
+      if (valor === null || valor === undefined) { el.value = ''; continue; }
+      el.value = CAMPOS_MBPS.includes(nombre) ? Number(valor).toLocaleString('es-AR') : String(valor);
+    }
+    // Si la localidad/provincia de instalación difiere de la de la cuenta, fue cargada a mano
+    const pares = [['localidad_instalacion', 'localidad_comercial'], ['provincia_instalacion', 'provincia_comercial']];
+    for (const [idInst, idCuenta] of pares) {
+      const inst = document.getElementById(idInst);
+      inst.dataset.manual = (inst.value.trim() !== '' && inst.value !== document.getElementById(idCuenta).value) ? '1' : '';
+    }
+    idSolicitudActual = registro.id_solicitud;
+    idSolicitudOrigen = registro.solicitud_origen || null;
+    refrescarFormulario();
+    marcarCambios(false);
+  }
+
+  function confirmarDescarte() {
+    return !hayCambiosSinGuardar || confirm('Hay cambios sin guardar. ¿Descartarlos?');
+  }
+
+  async function abrirSolicitud() {
+    if (!confirmarDescarte()) return;
+    if (!window.showOpenFilePicker) {
+      document.getElementById('input_abrir').click();
+      return;
+    }
+    try {
+      const [manejador] = await window.showOpenFilePicker({
+        types: [{ description: 'Solicitud de servicio', accept: { 'application/json': ['.json'] } }]
+      });
+      const archivo = await manejador.getFile();
+      cargarRegistro(JSON.parse(await archivo.text()));
+      archivoActual = manejador;
+      mostrarEstado('Abierto: ' + archivo.name);
+    } catch (e) {
+      if (e.name !== 'AbortError') alert('No se pudo abrir la solicitud: ' + e.message);
+    }
+  }
+
+  // Alternativa para navegadores sin showOpenFilePicker (ej. Firefox)
+  function abrirDesdeInput(input) {
+    const archivo = input.files[0];
+    input.value = '';
+    if (!archivo) return;
+    archivo.text().then(function(texto) {
+      cargarRegistro(JSON.parse(texto));
+      archivoActual = null;
+      mostrarEstado('Abierto: ' + archivo.name + ' (al guardar se descarga una copia nueva)');
+    }).catch(function(e) {
+      alert('No se pudo abrir la solicitud: ' + e.message);
+    });
+  }
+
+  function nuevaSolicitud() {
+    if (!confirmarDescarte()) return;
+    document.getElementById('formularioEpec').reset();
+    limpiarMarcas();
+    idSolicitudActual = null;
+    idSolicitudOrigen = null;
+    archivoActual = null;
+    document.getElementById('fecha_contrato').value = fechaISO(new Date());
+    refrescarFormulario();
+    marcarCambios(false);
+    mostrarEstado('');
+  }
+
+  // Renovación / Up Grade / Down Grade: copia los datos en una solicitud NUEVA vinculada a la original
+  function duplicarComoNueva() {
+    if (!idSolicitudActual) {
+      alert('Primero abrí (o guardá) la solicitud que querés usar como base.');
+      return;
+    }
+    if (!confirm('Se va a crear una NUEVA solicitud con estos datos. La solicitud original no se modifica.\n¿Continuar?')) return;
+    idSolicitudOrigen = idSolicitudActual;
+    idSolicitudActual = null;
+    archivoActual = null;
+    document.getElementById('fecha_contrato').value = fechaISO(new Date());
+    document.getElementsByName('tipo_solicitud').forEach(function(r) { r.checked = false; });
+    refrescarFormulario();
+    marcarCambios(true);
+    mostrarEstado('Nueva solicitud basada en ' + idSolicitudOrigen + ': elegí el Tipo de Solicitud');
   }
 </script>
 
