@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Solicitud de Servicio Internet ISP</title>
+  <title>Solicitud de Servicios</title>
   <style>
     /* ESTILOS GENERALES */
     body { font-family: 'Segoe UI', Arial, sans-serif; background-color: #f3f6f9; color: #333; padding: 20px; }
@@ -71,6 +71,10 @@
 
     /* GRILLA DE 4 COLUMNAS IGUALES (Datos TEL-KIT) */
     .fila-4-iguales { display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; margin-bottom: 15px; }
+
+    /* TELÉFONO: característica + número */
+    .telefono { display: flex; gap: 8px; }
+    .telefono input:first-child { width: 80px; flex: none; }
 
     /* PANTALLAS CHICAS */
     @media (max-width: 700px) {
@@ -143,7 +147,7 @@
 <div class="barra-acciones no-imprimir">
   <button type="button" onclick="nuevaSolicitud()">Nueva</button>
   <button type="button" onclick="abrirSolicitud()">Abrir solicitud…</button>
-  <button type="button" onclick="duplicarComoNueva()" title="Renovación, Up Grade o Down Grade de una solicitud existente">Usar como base para nueva</button>
+  <button type="button" onclick="duplicarComoNueva()" title="Crea una Renovación, Up Grade o Down Grade a partir de la solicitud abierta">Realizar renovación</button>
   <button type="button" class="primario" onclick="guardarSolicitud()">Guardar solicitud</button>
   <button type="button" onclick="exportarPDF(nombreBaseActual())">Exportar PDF / Imprimir</button>
   <span id="estado_archivo"></span>
@@ -161,7 +165,7 @@
   <thead><tr><td><div class="espacio-encabezado"></div></td></tr></thead>
   <tbody><tr><td>
 
-  <h2>Solicitud de Servicio</h2>
+  <h2>Solicitud de Servicios</h2>
   <div class="id-solicitud">N° de solicitud: <strong id="texto_id_solicitud">(sin guardar)</strong></div>
   
   <form id="formularioEpec">
@@ -292,9 +296,9 @@
       
       <div class="titulo-seccion" style="margin-top: 0;">DATOS TEL-KIT</div>
       <div class="fila-4-iguales">
-        <div><label>Cuenta N° *</label><input type="text" name="cuenta_n" required></div>
-        <div><label>Persona N° *</label><input type="text" name="persona_n" required></div>
-        <div><label>Contrato N° *</label><input type="text" name="contrato_n" required></div>
+        <div><label>Cuenta N°</label><input type="text" name="cuenta_n" placeholder="Se completa al asignarse"></div>
+        <div><label>Persona N°</label><input type="text" name="persona_n" placeholder="Se completa al asignarse"></div>
+        <div><label>Contrato N°</label><input type="text" name="contrato_n" placeholder="Se completa al asignarse"></div>
         <div><label>Suministro N°</label><input type="text" name="suministro_n" placeholder="Se completa al asignarse"></div>
       </div>
 
@@ -333,7 +337,14 @@
       </div>
 
       <div class="fila">
-        <div><label>Teléfonos *</label><input type="text" name="telefonos" required placeholder="Ej: 0351-4123456"></div>
+        <div>
+          <label>Teléfono * <span style="font-weight: normal; color: #666; font-size: 12px;">(característica sin 0 y número sin 15)</span></label>
+          <div class="telefono">
+            <input type="text" id="tel_caracteristica" name="tel_caracteristica" required inputmode="numeric" placeholder="351" title="Característica" oninput="formatearTelefono()">
+            <input type="text" id="tel_numero" name="tel_numero" required inputmode="numeric" placeholder="123-4567" title="Número" oninput="formatearTelefono()">
+          </div>
+          <input type="hidden" id="telefonos" name="telefonos">
+        </div>
         <div><label>CUIT *</label><input type="text" name="cuit" required placeholder="XX-XXXXXXXX-X" oninput="formatearCUIT(this)"></div>
       </div>
 
@@ -449,10 +460,10 @@
           <textarea id="desc_22" name="desc_22" rows="3" required data-guardar="si"></textarea>
         </div>
         <div>
-          <label>Importe *</label>
+          <label>Importe mensual <span style="font-weight: normal; color: #666; font-size: 12px;">(Precio del Mb × Mbps)</span></label>
           <div class="input-moneda">
             <span class="simbolo-abono">$</span>
-            <input type="number" id="imp_22" name="imp_22" step="0.01" required oninput="calcularTotales()">
+            <input type="text" id="imp_22" name="imp_22" readonly tabindex="-1">
           </div>
         </div>
         <div>
@@ -697,7 +708,7 @@
         <!-- FIRMA EPEC -->
         <div class="firma-box">
           <div style="font-weight: bold; margin-bottom: 20px;">
-            Por E.P.E.C
+            Por EPEC S.A.U.
           </div>
           <div class="linea-firma">Firma</div>
           <div style="margin-top: 20px; font-weight: bold;">Aclaración:</div>
@@ -708,8 +719,8 @@
 
     <!-- PIE DE PÁGINA INSTITUCIONAL -->
     <div style="text-align: center; margin-top: 40px; font-size: 13px; color: #555; border-top: 1px solid #ddd; padding-top: 15px;">
-      <strong>Empresa Provincial de Energía de Córdoba Departamento Servicios de Telecomunicaciones</strong><br>
-      Tablada 350 – 5000 Córdoba Tel.: (0351) 429-650
+      <strong>EPEC S.A.U. – Departamento Servicios de Telecomunicaciones</strong><br>
+      Tablada 350 – 5000 Córdoba Tel.: (0351) 429-6500
     </div>
 
   </form>
@@ -784,6 +795,28 @@
     input.value = v;
   }
 
+  // 3.1 Teléfono: característica + número = 10 dígitos (ej: 351 123-4567, 3541 123-456, 11 1234-5678)
+  function formatearTelefono() {
+    const car = document.getElementById('tel_caracteristica');
+    const num = document.getElementById('tel_numero');
+
+    // Característica: solo dígitos, sin el 0 inicial, hasta 4
+    const c = car.value.replace(/\D/g, '').replace(/^0+/, '').slice(0, 4);
+    car.value = c;
+
+    // Número: lo que falta para llegar a 10 dígitos
+    const largo = c.length >= 2 ? 10 - c.length : 8;
+    const n = num.value.replace(/\D/g, '').slice(0, largo);
+    const grupo = largo === 8 ? 4 : 3;   // 1234-5678 / 123-4567 / 123-456
+    num.value = n.length > grupo ? n.slice(0, grupo) + '-' + n.slice(grupo) : n;
+
+    const completo = c.length >= 2 && n.length === largo;
+    num.setCustomValidity((c !== '' || n !== '') && !completo
+      ? 'El teléfono debe tener 10 dígitos entre característica y número. Ej: 351 123-4567 o 3541 123-456.'
+      : '');
+    document.getElementById('telefonos').value = completo ? c + ' ' + num.value : '';
+  }
+
   // 4. Mostrar/Ocultar Agente de Retención
   function alternarOtroAgente() {
     const radios = document.getElementsByName('agente_retencion');
@@ -824,7 +857,10 @@
     const cuotas = parseInt(document.getElementById('cant_21').value) || 1;
     const cargoUnico = parseFloat(document.getElementById('imp_21').value) || 0;
     const meses = parseInt(document.getElementById('cant_22').value) || 0;
-    const abonoMensual = parseFloat(document.getElementById('imp_22').value) || 0;
+    // Abono mensual = precio del Mb × ancho de banda contratado (Mbps)
+    const precioMb = parseFloat(document.getElementById('precio_mb').value) || 0;
+    const mbps = parseInt(document.getElementById('ancho_banda').value.replace(/\D/g, ''), 10) || 0;
+    const abonoMensual = precioMb * mbps;
     const fechaContrato = document.getElementById('fecha_contrato').value;
     const abonoEnDolares = document.getElementById('moneda_mb').value === 'Dolares';
 
@@ -850,6 +886,7 @@
 
     document.getElementById('sub_21').value = formatearMonedaVisual(c.cuota_cargo_unico_usd);
     document.getElementById('tot_21').value = formatearMonedaVisual(c.cargos_unica_vez_usd);
+    document.getElementById('imp_22').value = formatearMonedaVisual(c.abono_mensual);
     document.getElementById('tot_22').value = formatearMonedaVisual(c.abonos_total);
 
     const textoMeses = c.plazo_meses > 0 ? c.plazo_meses + ' Meses' : '';
@@ -948,7 +985,7 @@
   // El Excel de base de datos lee esa carpeta con Power Query.
   // ==========================================================
   const VERSION_FORMATO = 1;
-  const CAMPOS_NUMERICOS = ['precio_mb', 'cant_21', 'imp_21', 'cant_22', 'imp_22', 'ip_asignadas'];
+  const CAMPOS_NUMERICOS = ['precio_mb', 'cant_21', 'imp_21', 'cant_22', 'ip_asignadas'];
   const CAMPOS_MBPS = ['ancho_banda', 'techo_mbps'];   // se muestran con separador de miles, se guardan como número
 
   let idSolicitudActual = null;   // ID de la solicitud abierta (null = todavía no se guardó)
@@ -985,6 +1022,7 @@
   function refrescarFormulario() {
     const form = document.getElementById('formularioEpec');
     actualizarSimboloMoneda();
+    formatearTelefono();
     alternarOtroAgente();
     verificarCalificacion();
     verificarDomicilio();
@@ -1031,12 +1069,19 @@
     return 'SOL-' + d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + '-' + p(d.getHours()) + p(d.getMinutes()) + p(d.getSeconds()) + '-' + azar;
   }
 
+  // "Solicitud de Servicio Internet Dedicado - Up Grade - RAZÓN SOCIAL - 2.500 Mbps - Diciembre 2026.json"
+  const MESES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+
   function nombreArchivo(registro) {
-    const persona = registro.datos.persona_n ? 'P' + registro.datos.persona_n.replace(/[^\w-]/g, '') : 'P-sin-nro';
-    const razon = (registro.datos.razon_social || '')
-      .normalize('NFD').replace(/[̀-ͯ]/g, '')
-      .replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
-    return [registro.id_solicitud, persona, razon].filter(Boolean).join('_') + '.json';
+    const d = registro.datos;
+    const limpiar = t => (t || '').replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim();   // caracteres no permitidos en nombres de archivo
+    const servicio = limpiar(d.tipo_servicio) || 'Servicio sin definir';
+    const razon = limpiar(d.razon_social).slice(0, 80).trim() || 'Sin razón social';
+    const mbps = (d.ancho_banda != null ? Number(d.ancho_banda).toLocaleString('es-AR') : '[s-d]') + ' Mbps';
+    const fecha = d.fecha_contrato ? new Date(d.fecha_contrato + 'T00:00:00') : new Date();   // mes y año de la solicitud
+    const mesAnio = MESES[fecha.getMonth()] + ' ' + fecha.getFullYear();
+    const tipo = limpiar(d.tipo_solicitud) || 'Tipo sin definir';
+    return 'Solicitud de Servicio ' + servicio + ' - ' + tipo + ' - ' + razon + ' - ' + mbps + ' - ' + mesAnio + '.json';
   }
 
   function descargarArchivo(contenido, nombre) {
@@ -1073,7 +1118,8 @@
         if (!archivoActual) {
           archivoActual = await window.showSaveFilePicker({
             suggestedName: nombre,
-            types: [{ description: 'Solicitud de servicio', accept: { 'application/json': ['.json'] } }]
+            id: 'solicitudes',   // Edge recuerda la última carpeta usada (la de Teams)
+            types: [{ description: 'Solicitud de servicios', accept: { 'application/json': ['.json'] } }]
           });
         }
         const escritor = await archivoActual.createWritable();
@@ -1246,7 +1292,7 @@
 
   function cargarRegistro(registro) {
     if (!registro || registro.tipo_registro !== 'solicitud_servicio' || !registro.datos) {
-      throw new Error('El archivo no es una solicitud de servicio válida.');
+      throw new Error('El archivo no es una solicitud de servicios válida.');
     }
     const form = document.getElementById('formularioEpec');
     form.reset();
@@ -1281,7 +1327,8 @@
     }
     try {
       const [manejador] = await window.showOpenFilePicker({
-        types: [{ description: 'Solicitud de servicio', accept: { 'application/json': ['.json'] } }]
+        id: 'solicitudes',
+        types: [{ description: 'Solicitud de servicios', accept: { 'application/json': ['.json'] } }]
       });
       const archivo = await manejador.getFile();
       cargarRegistro(JSON.parse(await archivo.text()));
@@ -1322,18 +1369,21 @@
   // Renovación / Up Grade / Down Grade: copia los datos en una solicitud NUEVA vinculada a la original
   function duplicarComoNueva() {
     if (!idSolicitudActual) {
-      alert('Primero abrí (o guardá) la solicitud que querés usar como base.');
+      alert('Primero abrí con "Abrir solicitud…" la solicitud vigente del cliente.');
       return;
     }
-    if (!confirm('Se va a crear una NUEVA solicitud con estos datos. La solicitud original no se modifica.\n¿Continuar?')) return;
+    if (!confirm('Se va a crear una NUEVA solicitud (Renovación, Up Grade o Down Grade) con los datos de esta.\nLa solicitud original no se modifica.\n¿Continuar?')) return;
     idSolicitudOrigen = idSolicitudActual;
     idSolicitudActual = null;
     archivoActual = null;
     document.getElementById('fecha_contrato').value = fechaISO(new Date());
     document.getElementsByName('tipo_solicitud').forEach(function(r) { r.checked = false; });
+    // En una renovación no se cobra instalación
+    document.getElementById('cant_21').value = '1';
+    document.getElementById('imp_21').value = '0';
     refrescarFormulario();
     marcarCambios(true);
-    mostrarEstado('Nueva solicitud basada en ' + idSolicitudOrigen + ': elegí el Tipo de Solicitud');
+    mostrarEstado('Renovación basada en ' + idSolicitudOrigen + ': elegí el Tipo de Solicitud');
   }
 </script>
 

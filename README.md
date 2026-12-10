@@ -1,1 +1,34 @@
-# solicitudInternet
+# Solicitudes de Servicio
+
+Estandarización de las solicitudes de servicio (Internet Dedicado, Internet Dinámico y Transporte de Datos) y base de datos para su seguimiento.
+
+## Formulario (`formulario.html`)
+
+Se abre con Edge o Chrome. Cada solicitud se guarda como un archivo `.json` en la carpeta de Teams (sincronizada con OneDrive) y se puede exportar a PDF para las firmas.
+
+- **Guardar solicitud**: valida los campos y guarda el `.json`. Luego ofrece exportar el PDF con el mismo nombre. El nombre sugerido es `Solicitud de Servicio <servicio> - <tipo de solicitud> - <razón social> - <Mbps> Mbps - <mes año>` (mes y año de la fecha de contrato).
+- Cuenta N°, Persona N°, Contrato N° y Suministro N° son opcionales: se completan después, cuando se asigna el suministro.
+- **Abrir solicitud…**: carga un `.json` guardado (por ejemplo, para completar el N° de Suministro).
+- **Realizar renovación**: con una solicitud abierta, crea una nueva (Renovación, Up Grade o Down Grade) con los mismos datos, la fecha de hoy y la instalación en 0, vinculada a la solicitud original.
+
+## Base de datos (`excel/Base_Solicitudes.xlsx`)
+
+Lee con Power Query todos los `.json` de la carpeta y arma estas hojas:
+
+| Hoja | Contenido |
+|---|---|
+| Estado vigente | Un renglón por suministro con su último movimiento y su vencimiento |
+| Personas | Datos de cada N° de Persona y cantidad de suministros |
+| Historial solicitudes | Todas las solicitudes de cada suministro |
+| Sin suministro | Solicitudes a las que falta cargar el N° de Suministro |
+
+Uso: **Datos > Actualizar todo** desde Excel de escritorio (en Excel Online / Teams no se puede actualizar).
+
+- **Opción A (la que se usa):** la carpeta `SOLICITUDES` sincronizada con OneDrive. En la hoja **Inicio** se escribe la ruta desde la carpeta del usuario (`Empresa Provincial de Energia de la Provincia de Cordoba - EPEC-\TELECOMUNICACIONES - Servicios Telecomunicaciones\SOLICITUDES`) y el Excel la busca sola en `C:\Users\<usuario>`, así funciona en cualquier PC del equipo sin cambiar nada. También acepta una ruta completa.
+- **Opción B:** leer directo del sitio de SharePoint (solo si la celda de la opción A está vacía). Necesita Excel 2019/365: en Excel 2016 el inicio de sesión con cuenta de organización falla (error `AADSTS50011`).
+
+Las consultas están en `excel/consultas/*.pq`. Para regenerar el libro después de modificarlas:
+
+```
+powershell -ExecutionPolicy Bypass -File excel\crear_base.ps1
+```
