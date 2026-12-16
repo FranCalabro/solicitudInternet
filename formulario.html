@@ -856,7 +856,7 @@
     return {
       enDolares: document.getElementById('moneda_mb').value === 'Dolares',
       habilitacion: esAlta(valorRadio('tipo_solicitud')),   // solo Nuevo Cliente / Nuevo Producto
-      enCuotas: cuotas === 2 || cuotas === 3
+      cuotas: (cuotas === 2 || cuotas === 3) ? cuotas : 0   // 2 = seña + 1 cuota; 3 = seña + 2 cuotas
     };
   }
 
@@ -877,7 +877,8 @@
       '</ul><h4>Forma de pago.</h4><ul>' +
         '<li><strong>Cargo Mensual:</strong> Contado dentro de los 15 días corridos de la fecha de emisión de la factura.</li>' +
         (op.habilitacion ? '<li><strong>Cargo de Habilitación:</strong> Contado dentro de los 15 días con la primera factura.</li>' : '') +
-        (op.enCuotas ? '<li><strong>Condición de pago:</strong> Seña del 30% a la firma del contrato y saldo restante (70%) en dos (2) cuotas iguales y consecutivas, a facturarse conjuntamente con los dos primeros abonos mensuales.</li>' : '') +
+        (op.cuotas === 3 ? '<li><strong>Condición de pago:</strong> Seña del 30% a la firma del contrato y saldo restante (70%) en dos (2) cuotas iguales y consecutivas, a facturarse conjuntamente con los dos primeros abonos mensuales.</li>' : '') +
+        (op.cuotas === 2 ? '<li><strong>Condición de pago:</strong> Seña del 30% a la firma del contrato y saldo restante (70%) en una (1) cuota, a facturarse conjuntamente con el primer abono mensual.</li>' : '') +
       '</ul>';
   }
 
