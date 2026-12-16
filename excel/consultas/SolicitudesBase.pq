@@ -23,7 +23,7 @@ let
     ColumnasBase = {
         "id_solicitud", "solicitud_origen", "guardado",
         "persona_n", "suministro_n", "sitio_n", "cantidad_sitios", "relev_tecnico", "instalacion", "razon_social", "cuit",
-        "tipo_servicio", "tipo_solicitud", "plan_dinamico", "ancho_banda", "ancho_banda_total", "techo_mbps",
+        "tipo_servicio", "tipo_solicitud", "plan_dinamico", "ancho_banda", "ancho_banda_total", "percentil_95", "techo_mbps",
         "fecha_contrato", "vigencia_desde", "vencimiento", "plazo_meses",
         "moneda_abono", "precio_mb", "abono_mensual", "abonos_total", "abono_mensual_total", "abonos_total_contrato",
         "cargos_unica_vez_usd", "cuotas_cargo_unico", "cuota_cargo_unico_usd", "cargos_unica_vez_total_usd", "valor_total_contrato_usd",
@@ -139,7 +139,7 @@ let
     ConTipos = Table.TransformColumnTypes(SinDuplicados, {
         {"id_solicitud", type text}, {"solicitud_origen", type text},
         {"persona_n", type text}, {"suministro_n", type text}, {"sitio_n", Int64.Type}, {"cantidad_sitios", Int64.Type}, {"ancho_banda_total", Int64.Type}, {"relev_tecnico", type text}, {"instalacion", type text},
-        {"ancho_banda", Int64.Type}, {"techo_mbps", Int64.Type}, {"plazo_meses", Int64.Type}, {"cuotas_cargo_unico", Int64.Type},
+        {"ancho_banda", Int64.Type}, {"percentil_95", type text}, {"techo_mbps", Int64.Type}, {"plazo_meses", Int64.Type}, {"cuotas_cargo_unico", Int64.Type},
         {"precio_mb", type number}, {"abono_mensual", type number}, {"abonos_total", type number},
         {"cargos_unica_vez_usd", type number}, {"cuota_cargo_unico_usd", type number}, {"valor_total_contrato_usd", type number},
         {"abono_mensual_total", type number}, {"abonos_total_contrato", type number}, {"cargos_unica_vez_total_usd", type number},

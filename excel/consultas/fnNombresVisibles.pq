@@ -19,6 +19,7 @@ let
         {"plan_dinamico", "Plan"},
         {"ancho_banda", "Ancho de banda (Mbps)"},
         {"ancho_banda_total", "Ancho de banda total solicitud (Mbps)"},
+        {"percentil_95", "95% Percentil"},
         {"techo_mbps", "Techo (Mbps)"},
         {"fecha_contrato", "Fecha contrato"},
         {"vigencia_desde", "Vigencia desde"},

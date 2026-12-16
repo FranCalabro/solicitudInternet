@@ -301,6 +301,24 @@
         </div>
       </div>
 
+      <!-- Solo Internet Dedicado (cualquier tipo de solicitud). El techo se pide si admite 95% Percentil -->
+      <div id="caja_percentil" class="fila" style="display: none; margin-top: 20px; margin-bottom: 0;">
+        <div>
+          <label>¿Admite 95% Percentil? *</label>
+          <div class="radio-group">
+            <label><input type="radio" name="percentil_95" value="Sí"> Sí</label>
+            <label><input type="radio" name="percentil_95" value="No"> No</label>
+          </div>
+        </div>
+        <div id="caja_techo" style="display: none;">
+          <label>Vínculo hasta (techo) *</label>
+          <div class="input-moneda" style="max-width: 250px;">
+            <input type="text" id="techo_mbps" name="techo_mbps" placeholder="Ej: 2.000" oninput="formatearAnchoBanda(this)">
+            <span style="border-radius: 0 4px 4px 0; border: 1px solid #ccc; border-left: none;">Mbps</span>
+          </div>
+        </div>
+      </div>
+
       <!-- Solo Internet Dinámico -->
       <div id="caja_plan_dinamico" style="display: none; margin-top: 15px;">
         <label>Plan de Internet Dinámico *</label>
@@ -321,15 +339,6 @@
           <label><input type="radio" name="tipo_solicitud" value="Up Grade"> Up Grade</label>
           <label><input type="radio" name="tipo_solicitud" value="Down Grade"> Down Grade</label>
           <label><input type="radio" name="tipo_solicitud" value="Renovación"> Renovación</label>
-        </div>
-      </div>
-
-      <!-- Solo Internet Dedicado con Renovación / Up Grade / Down Grade -->
-      <div id="caja_techo" style="display: none; margin-top: 20px;">
-        <label>Vínculo hasta (techo) *</label>
-        <div class="input-moneda" style="max-width: 250px;">
-          <input type="text" id="techo_mbps" name="techo_mbps" placeholder="Ej: 2.000" oninput="formatearAnchoBanda(this)">
-          <span style="border-radius: 0 4px 4px 0; border: 1px solid #ccc; border-left: none;">Mbps</span>
         </div>
       </div>
     </fieldset>
@@ -1150,7 +1159,7 @@
 
   // ==========================================================
   // CONDICIONES COMERCIALES
-  // Texto estándar según la moneda del abono, el tipo de solicitud y las cuotas de 3.1.
+  // Texto estándar según la moneda del abono, el tipo de solicitud, las cuotas de 3.1 y el 95% Percentil.
   // Se puede editar para casos particulares: en ese caso se guarda en la solicitud y deja de regenerarse solo.
   // ==========================================================
   function opcionesCondiciones() {
@@ -1158,8 +1167,18 @@
     return {
       enDolares: document.getElementById('moneda_mb').value === 'Dolares',
       habilitacion: esAlta(valorRadio('tipo_solicitud')),   // solo Nuevo Cliente / Nuevo Producto
-      cuotas: (cuotas === 2 || cuotas === 3) ? cuotas : 0   // 2 = seña + 1 cuota; 3 = seña + 2 cuotas
+      cuotas: (cuotas === 2 || cuotas === 3) ? cuotas : 0,   // 2 = seña + 1 cuota; 3 = seña + 2 cuotas
+      percentil: admitePercentil() ? textoVelocidad(document.getElementById('ancho_banda').value) : ''   // ancho de banda contratado
     };
+  }
+
+  // Ancho de banda para las condiciones: desde 1.000 Mbps en Gbps ("6.000" -> "6 Gbps", "300" -> "300 Mbps")
+  function textoVelocidad(texto) {
+    const mbps = parseInt(texto.replace(/\D/g, ''), 10) || 0;
+    if (!mbps) return '[ancho de banda]';
+    return mbps >= 1000
+      ? (mbps / 1000).toLocaleString('es-AR', { maximumFractionDigits: 3 }) + ' Gbps'
+      : mbps + ' Mbps';
   }
 
   function textoCondicionesEstandar(op) {
@@ -1176,6 +1195,7 @@
       '</ul><h4>Facturación.</h4><ul>' +
         '<li>' + facturacion + '</li>' +
         '<li>El Cargo Mensual se facturará por “mes adelantado”.</li>' +
+        (op.percentil ? '<li>El Cargo Mensual será el producto de ' + op.percentil + ' más el 95 percentil del excedente de los ' + op.percentil + ' consumidos del mes por el importe unitario del Mbps. detallado en el punto 3.2.</li>' : '') +
       '</ul><h4>Forma de pago.</h4><ul>' +
         '<li><strong>Cargo Mensual:</strong> Contado dentro de los 15 días corridos de la fecha de emisión de la factura.</li>' +
         (op.habilitacion ? '<li><strong>Cargo de Habilitación:</strong> Contado dentro de los 15 días con la primera factura.</li>' : '') +
@@ -1184,7 +1204,7 @@
       '</ul>';
   }
 
-  // Si el texto no fue editado, se regenera cuando cambia la moneda, el tipo de solicitud o las cuotas
+  // Si el texto no fue editado, se regenera cuando cambia alguna de las opciones de opcionesCondiciones()
   function actualizarCondiciones() {
     const caja = document.getElementById('condiciones_comerciales');
     if (caja.dataset.manual) return;
@@ -1200,7 +1220,7 @@
     const manual = !!document.getElementById('condiciones_comerciales').dataset.manual;
     const estado = document.getElementById('estado_condiciones');
     estado.innerText = manual
-      ? 'Condiciones particulares (editadas para este cliente; no se ajustan solas a la moneda, el tipo de solicitud ni las cuotas).'
+      ? 'Condiciones particulares (editadas para este cliente; no se ajustan solas a la moneda, el tipo de solicitud, las cuotas ni el 95% Percentil).'
       : 'Texto estándar. Se puede editar para casos particulares.';
     estado.classList.toggle('modificado', manual);
     document.getElementById('btn_restaurar_condiciones').style.display = manual ? '' : 'none';
@@ -1511,7 +1531,7 @@
   // El Excel de base de datos lee esa carpeta con Power Query.
   // ==========================================================
   // v2: importes con coma decimal, teléfonos de contacto, condiciones comerciales editables, sin cuenta/contrato
-  // v3: varios sitios de instalación (datos.sitios y calculado.sitios)
+  // v3: varios sitios de instalación (datos.sitios y calculado.sitios); percentil_95 (Sí/No) en Internet Dedicado
   const VERSION_FORMATO = 3;
   const CAMPOS_NUMERICOS = ['cant_21', 'cant_22', 'ip_asignadas'];
   const CAMPOS_IMPORTE = ['precio_mb', 'imp_21'];   // se muestran con coma decimal y centavos, se guardan como número
@@ -1703,6 +1723,24 @@
     return tipoSolicitud === 'Renovación' || tipoSolicitud === 'Up Grade' || tipoSolicitud === 'Down Grade';
   }
 
+  function admitePercentil() {
+    return valorRadio('tipo_servicio') === 'Internet Dedicado' && valorRadio('percentil_95') === 'Sí';
+  }
+
+  // Internet Dedicado (cualquier tipo de solicitud): pregunta si admite 95% Percentil; si admite, pide el techo
+  function actualizarPercentil(dedicado) {
+    document.getElementById('caja_percentil').style.display = dedicado ? '' : 'none';
+    document.querySelectorAll('input[name="percentil_95"]').forEach(function(r) {
+      r.required = dedicado;
+      if (!dedicado) r.checked = false;
+    });
+    const techo = document.getElementById('techo_mbps');
+    const techoSinResponder = techo.value;
+    mostrarCaja('caja_techo', admitePercentil(), ['techo_mbps']);
+    // Solicitudes guardadas antes de esta pregunta: el techo que traían se conserva hasta que se responda
+    if (dedicado && !valorRadio('percentil_95')) techo.value = techoSinResponder;
+  }
+
   // Muestra u oculta un bloque; sus campos son obligatorios solo si se ve, y se vacían al ocultarse
   function mostrarCaja(idCaja, mostrar, idsCampos) {
     document.getElementById(idCaja).style.display = mostrar ? '' : 'none';
@@ -1734,11 +1772,10 @@
       r.parentElement.style.opacity = noPermitido ? '0.4' : '';
     });
 
-    const tipo = valorRadio('tipo_solicitud');
     const transporte = servicio === 'Transporte de Datos';
 
     mostrarCaja('caja_plan_dinamico', servicio === 'Internet Dinámico', ['plan_dinamico']);
-    mostrarCaja('caja_techo', servicio === 'Internet Dedicado' && esCambio(tipo), ['techo_mbps']);
+    actualizarPercentil(servicio === 'Internet Dedicado');
     for (let n = 1; n <= cantidadSitios(); n++) {
       mostrarCajaSitio(n, 'extremos', transporte, ['extremo_a_lugar', 'extremo_a_localidad', 'extremo_b_lugar', 'extremo_b_localidad']);
       mostrarCajaSitio(n, 'lugar', !transporte, ['direccion_instalacion', 'localidad_instalacion']);
@@ -1767,16 +1804,21 @@
     const enlace = 'entre ' + textoSitio(n, 'extremo_a_lugar', 'extremo A') + ', ' + textoSitio(n, 'extremo_a_localidad', 'localidad A') +
                    ' y ' + textoSitio(n, 'extremo_b_lugar', 'extremo B') + ', ' + textoSitio(n, 'extremo_b_localidad', 'localidad B');
 
+    // Internet Dedicado: el abono depende de si admite 95% Percentil, no del tipo de solicitud
+    const abonoDedicado = admitePercentil()
+      ? 'Abono Mensual de Servicio de Internet Dedicado con ancho de banda ' + mbps + ' a (Vínculo hasta ' + textoCampo('techo_mbps', 'techo') + ' Mbps) - 95 % Percentil'
+      : 'Abono mensual Servicio Internet ' + mbps + (valorRadio('percentil_95') ? '' : ' [indicar si admite 95% Percentil]');
+
     if (servicio === 'Internet Dedicado' && esAlta(tipo)) {
       return {
         d21: 'Habilitación y puesta en funcionamiento de un port ubicado en ' + lugar + ', incluye configuración de equipamiento, administración de direcciones, puesta en marcha y pruebas de conectividad.',
-        d22: 'Abono mensual Servicio Internet ' + mbps
+        d22: abonoDedicado
       };
     }
     if (servicio === 'Internet Dedicado' && esCambio(tipo)) {
       return {
         d21: 'Renovación del Servicio de Internet Dedicado en ' + lugar,
-        d22: 'Abono Mensual de Servicio de Internet Dedicado con ancho de banda ' + mbps + ' (Vínculo hasta ' + textoCampo('techo_mbps', 'techo') + ' Mbps)'
+        d22: abonoDedicado
       };
     }
     if (servicio === 'Internet Dinámico' && esAlta(tipo)) {

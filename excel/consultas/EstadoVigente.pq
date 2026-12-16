@@ -12,7 +12,7 @@ let
 
     Campos = {
         "persona_n", "razon_social", "tipo_servicio", "tipo_solicitud", "plan_dinamico",
-        "ancho_banda", "techo_mbps", "moneda_abono", "abono_mensual",
+        "ancho_banda", "percentil_95", "techo_mbps", "moneda_abono", "abono_mensual",
         "cuotas_cargo_unico", "cuota_cargo_unico_usd",
         "vigencia_desde", "vencimiento", "estado_vigencia", "dias_para_vencer",
         "direccion_instalacion", "localidad_instalacion", "responsable_cuenta", "id_solicitud", "sitio_n"
