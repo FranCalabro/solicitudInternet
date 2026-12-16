@@ -76,6 +76,24 @@
     .telefono { display: flex; gap: 8px; }
     .telefono input:first-child { width: 80px; flex: none; }
 
+    /* Correos con teléfono de contacto */
+    .correo-contacto { margin-bottom: 20px; }
+    .tel-contacto { margin-top: 8px; max-width: 320px; }
+    .tel-contacto label { font-size: 12px; font-weight: 600; color: #555; margin-bottom: 3px; }
+
+    /* Razón social y domicilios: siempre en mayúsculas */
+    .mayusculas { text-transform: uppercase; }
+    .mayusculas::placeholder { text-transform: none; }
+
+    /* Condiciones comerciales editables */
+    .titulo-condiciones { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .aviso-condiciones { font-size: 12px; font-weight: normal; text-transform: none; letter-spacing: 0; color: #666; display: flex; align-items: center; gap: 8px; }
+    .aviso-condiciones.modificado { color: #b45309; }
+    .aviso-condiciones button { padding: 3px 8px; border: 1px solid #0f5132; background: #fff; color: #0f5132; border-radius: 4px; cursor: pointer; font-size: 12px; font-family: inherit; }
+    #condiciones_comerciales { margin-top: 0; cursor: text; outline: none; }
+    #condiciones_comerciales:hover { box-shadow: inset 0 0 0 1px #b7d3c3; }
+    #condiciones_comerciales:focus { box-shadow: inset 0 0 0 2px #0f5132; background: #fff; }
+
     /* PANTALLAS CHICAS */
     @media (max-width: 700px) {
       body { padding: 8px; }
@@ -120,6 +138,9 @@
       .observaciones ul { margin: 2px 0 6px 0; }
       .email-boxes-container { flex-wrap: nowrap; margin-top: 4px; }
       .email-box { width: 15px; height: 19px; font-size: 11px; }
+      .correo-contacto { margin-bottom: 10px; }
+      .tel-contacto { margin-top: 4px; }
+      #condiciones_comerciales { box-shadow: none !important; }
       .tabla-firmas { margin-top: 5px; }
       .tabla-firmas td { height: 75px; }
       .firmas-container { margin-top: 15px; padding-top: 15px; }
@@ -200,11 +221,11 @@
         </div>
         <div>
           <label>Relev. Técnico</label>
-          <input type="text" name="relev_tecnico" disabled placeholder="Se completa en papel">
+          <input type="text" name="relev_tecnico" placeholder="Opcional">
         </div>
         <div>
           <label>Instalación</label>
-          <input type="text" name="instalacion" disabled placeholder="Se completa en papel">
+          <input type="text" name="instalacion" placeholder="Opcional">
         </div>
       </div>
 
@@ -233,15 +254,15 @@
         <div>
           <label>Moneda del abono * <span style="font-weight: normal; color: #666; font-size: 12px;">(la instalación siempre es en u$s)</span></label>
           <select id="moneda_mb" name="moneda_mb" required onchange="actualizarSimboloMoneda()">
-            <option value="Pesos" selected>Pesos ($)</option>
-            <option value="Dolares">Dólares (u$s)</option>
+            <option value="Dolares" selected>Dólares (u$s)</option>
+            <option value="Pesos">Pesos ($)</option>
           </select>
         </div>
         <div>
           <label>Precio del Mb *</label>
           <div class="input-moneda">
-            <span id="simbolo_moneda_mb">$</span>
-            <input type="number" id="precio_mb" name="precio_mb" step="0.01" required>
+            <span id="simbolo_moneda_mb">u$s</span>
+            <input type="text" id="precio_mb" name="precio_mb" class="importe" data-decimales-max="4" inputmode="decimal" required placeholder="0,00">
           </div>
         </div>
       </div>
@@ -295,10 +316,8 @@
       <legend>2. Datos TEL-KIT y Datos de la Cuenta</legend>
       
       <div class="titulo-seccion" style="margin-top: 0;">DATOS TEL-KIT</div>
-      <div class="fila-4-iguales">
-        <div><label>Cuenta N°</label><input type="text" name="cuenta_n" placeholder="Se completa al asignarse"></div>
+      <div class="fila">
         <div><label>Persona N°</label><input type="text" name="persona_n" placeholder="Se completa al asignarse"></div>
-        <div><label>Contrato N°</label><input type="text" name="contrato_n" placeholder="Se completa al asignarse"></div>
         <div><label>Suministro N°</label><input type="text" name="suministro_n" placeholder="Se completa al asignarse"></div>
       </div>
 
@@ -314,8 +333,8 @@
       <div class="titulo-seccion">DATOS DE LA CUENTA (Dpto. Comercial)</div>
       
       <div class="fila">
-        <div><label>Razón Social *</label><input type="text" id="razon_social" name="razon_social" required oninput="espejarDatos()"></div>
-        <div><label>Domicilio *</label><input type="text" name="domicilio" required></div>
+        <div><label>Razón Social *</label><input type="text" id="razon_social" name="razon_social" class="mayusculas" required oninput="espejarDatos()"></div>
+        <div><label>Domicilio *</label><input type="text" name="domicilio" class="mayusculas" required></div>
       </div>
 
       <div class="fila-3">
@@ -340,8 +359,8 @@
         <div>
           <label>Teléfono * <span style="font-weight: normal; color: #666; font-size: 12px;">(característica sin 0 y número sin 15)</span></label>
           <div class="telefono">
-            <input type="text" id="tel_caracteristica" name="tel_caracteristica" required inputmode="numeric" placeholder="351" title="Característica" oninput="formatearTelefono()">
-            <input type="text" id="tel_numero" name="tel_numero" required inputmode="numeric" placeholder="123-4567" title="Número" oninput="formatearTelefono()">
+            <input type="text" id="tel_caracteristica" name="tel_caracteristica" required inputmode="numeric" placeholder="351" title="Característica">
+            <input type="text" id="tel_numero" name="tel_numero" required inputmode="numeric" placeholder="123-4567" title="Número">
           </div>
           <input type="hidden" id="telefonos" name="telefonos">
         </div>
@@ -376,22 +395,46 @@
           <span style="font-weight: normal; color: #666; font-size: 12px;">(Se adaptarán a formato casilleros al imprimir)</span>
         </h4>
         
-        <div style="margin-bottom: 20px;">
+        <div class="correo-contacto">
           <label style="font-size: 13px; color: #444;">1. Domicilio Electrónico Especial</label>
-          <input type="email" name="correo_domicilio" class="no-imprimir" required placeholder="ejemplo@correo.com" oninput="actualizarCuadraditos(this.value, 'cajas-domicilio')">
+          <input type="email" name="correo_domicilio" class="no-imprimir" required placeholder="ejemplo@correo.com">
           <div id="cajas-domicilio" class="email-boxes-container"></div>
+          <div class="tel-contacto">
+            <label>Teléfono de contacto</label>
+            <div class="telefono">
+              <input type="text" id="contacto_domicilio_car" name="contacto_domicilio_car" inputmode="numeric" placeholder="351" title="Característica">
+              <input type="text" id="contacto_domicilio_num" name="contacto_domicilio_num" inputmode="numeric" placeholder="123-4567" title="Número">
+            </div>
+            <input type="hidden" id="contacto_domicilio" name="contacto_domicilio">
+          </div>
         </div>
 
-        <div style="margin-bottom: 20px;">
+        <div class="correo-contacto">
           <label style="font-size: 13px; color: #444;">2. Referente Técnico Email</label>
-          <input type="email" name="correo_tecnico" class="no-imprimir" required placeholder="tecnico@correo.com" oninput="actualizarCuadraditos(this.value, 'cajas-tecnico')">
+          <input type="email" name="correo_tecnico" class="no-imprimir" required placeholder="tecnico@correo.com">
           <div id="cajas-tecnico" class="email-boxes-container"></div>
+          <div class="tel-contacto">
+            <label>Teléfono de contacto</label>
+            <div class="telefono">
+              <input type="text" id="contacto_tecnico_car" name="contacto_tecnico_car" inputmode="numeric" placeholder="351" title="Característica">
+              <input type="text" id="contacto_tecnico_num" name="contacto_tecnico_num" inputmode="numeric" placeholder="123-4567" title="Número">
+            </div>
+            <input type="hidden" id="contacto_tecnico" name="contacto_tecnico">
+          </div>
         </div>
 
-        <div style="margin-bottom: 10px;">
+        <div class="correo-contacto" style="margin-bottom: 10px;">
           <label style="font-size: 13px; color: #444;">3. Referente Comercial Email</label>
-          <input type="email" name="correo_comercial" class="no-imprimir" required placeholder="comercial@correo.com" oninput="actualizarCuadraditos(this.value, 'cajas-comercial')">
+          <input type="email" name="correo_comercial" class="no-imprimir" required placeholder="comercial@correo.com">
           <div id="cajas-comercial" class="email-boxes-container"></div>
+          <div class="tel-contacto">
+            <label>Teléfono de contacto</label>
+            <div class="telefono">
+              <input type="text" id="contacto_comercial_car" name="contacto_comercial_car" inputmode="numeric" placeholder="351" title="Característica">
+              <input type="text" id="contacto_comercial_num" name="contacto_comercial_num" inputmode="numeric" placeholder="123-4567" title="Número">
+            </div>
+            <input type="hidden" id="contacto_comercial" name="contacto_comercial">
+          </div>
         </div>
       </div>
     </fieldset>
@@ -408,6 +451,7 @@
         <div>
           <label>Cuotas *</label>
           <select id="cant_21" name="cant_21" required onchange="calcularTotales()">
+            <option value="0">0</option>
             <option value="1" selected>1</option>
             <option value="2">2</option>
             <option value="3">3</option>
@@ -421,7 +465,7 @@
           <label>Importe Total *</label>
           <div class="input-moneda">
             <span>u$s</span>
-            <input type="number" id="imp_21" name="imp_21" step="0.01" required oninput="calcularTotales()">
+            <input type="text" id="imp_21" name="imp_21" class="importe" data-guardar="si" inputmode="decimal" required placeholder="0,00">
           </div>
         </div>
         <div style="display: flex; flex-direction: column; gap: 10px;">
@@ -514,27 +558,15 @@
         </div>
       </div>
 
-      <!-- OBSERVACIONES LEGALES -->
-      <div class="observaciones">
-        <h4>Precios</h4>
-        <ul>
-          <li class="solo-usd">Son en Dólares Estadounidenses y se mantendrán durante toda la vigencia del contrato.</li>
-          <li class="solo-ars">El cargo de instalación es en Dólares Estadounidenses y los abonos mensuales en Pesos Argentinos. Se mantendrán durante toda la vigencia del contrato.</li>
-          <li>No incluyen IVA, impuesto, tasa, cargo o contribución alguna, presente o futuro, los que de ser aplicables estarán a cargo del Cliente y serán incluidos en las facturas mensuales.</li>
-        </ul>
-        
-        <h4>Facturación</h4>
-        <ul>
-          <li class="solo-usd">Toda la facturación se emitirá en pesos a la cotización del dólar transferencia vendedor del Banco de la Nación Argentina al cierre de las operaciones del día inmediato anterior a la fecha de emisión de la factura.</li>
-          <li class="solo-ars">Los cargos expresados en Dólares Estadounidenses se facturarán en pesos a la cotización del dólar transferencia vendedor del Banco de la Nación Argentina al cierre de las operaciones del día inmediato anterior a la fecha de emisión de la factura.</li>
-          <li>El Cargo Mensual se facturará por “mes adelantado”.</li>
-        </ul>
-
-        <h4>Forma de pago</h4>
-        <ul>
-          <li><strong>Cargo Mensual:</strong> Contado dentro de los 15 días corridos de la fecha de emisión de la factura.</li>
-        </ul>
+      <!-- CONDICIONES COMERCIALES (texto estándar según la moneda; editable para casos particulares) -->
+      <div class="titulo-seccion titulo-condiciones">
+        Condiciones Comerciales
+        <span class="no-imprimir aviso-condiciones">
+          <span id="estado_condiciones">Texto estándar. Se puede editar para casos particulares.</span>
+          <button type="button" id="btn_restaurar_condiciones" onclick="restaurarCondiciones()" style="display: none;">Restaurar texto estándar</button>
+        </span>
       </div>
+      <div id="condiciones_comerciales" class="observaciones" contenteditable="true" spellcheck="true"></div>
     </fieldset>
 
     <!-- ========================================== -->
@@ -609,7 +641,7 @@
         <!-- Aparece solo si eligen ET o Sitio EPEC -->
         <div id="caja_detalle_domicilio" style="display: none;">
           <label style="color: #e53e3e;">Detalle de ET / Sitio EPEC *</label>
-          <input type="text" id="detalle_domicilio" name="detalle_domicilio" placeholder="Especificar detalle o ubicación..." style="border-color: #e53e3e;">
+          <input type="text" id="detalle_domicilio" name="detalle_domicilio" class="mayusculas" placeholder="Especificar detalle o ubicación..." style="border-color: #e53e3e;">
         </div>
       </div>
 
@@ -618,7 +650,7 @@
         <div class="fila">
           <div>
             <label>Dirección de instalación *</label>
-            <input type="text" id="direccion_instalacion" name="direccion_instalacion" placeholder="Calle y número o referencia del sitio">
+            <input type="text" id="direccion_instalacion" name="direccion_instalacion" class="mayusculas" placeholder="Calle y número o referencia del sitio">
           </div>
           <div>
             <label>Localidad de instalación * <span style="font-weight: normal; color: #666; font-size: 12px;">(se copia de la cuenta, se puede cambiar)</span></label>
@@ -632,7 +664,7 @@
         <div class="fila">
           <div>
             <label>Extremo A: lugar / dirección *</label>
-            <input type="text" id="extremo_a_lugar" name="extremo_a_lugar">
+            <input type="text" id="extremo_a_lugar" name="extremo_a_lugar" class="mayusculas">
           </div>
           <div>
             <label>Extremo A: localidad *</label>
@@ -642,7 +674,7 @@
         <div class="fila">
           <div>
             <label>Extremo B: lugar / dirección *</label>
-            <input type="text" id="extremo_b_lugar" name="extremo_b_lugar">
+            <input type="text" id="extremo_b_lugar" name="extremo_b_lugar" class="mayusculas">
           </div>
           <div>
             <label>Extremo B: localidad *</label>
@@ -653,8 +685,8 @@
 
       <div class="fila">
         <div>
-          <label>Coordenadas *</label>
-          <input type="text" name="coordenadas" required placeholder="Ej: -31.4201, -64.1888">
+          <label>Coordenadas</label>
+          <input type="text" name="coordenadas" placeholder="Ej: -31.4201, -64.1888 (opcional)">
         </div>
         <div>
           <label>Provincia de instalación *</label>
@@ -741,8 +773,22 @@
 
     // Avisar si se cierra la página con cambios sin guardar
     // Cualquier cambio: recalcular lo que depende de otros campos y marcar cambios sin guardar
-    form.addEventListener('input', function() { refrescarFormulario(); marcarCambios(true); });
-    form.addEventListener('change', function() { refrescarFormulario(); marcarCambios(true); });
+    form.addEventListener('input', function(e) {
+      if (e.target.classList && e.target.classList.contains('mayusculas')) pasarAMayusculas(e.target);
+      if (e.target.id === 'condiciones_comerciales') marcarCondicionesManual();
+      refrescarFormulario();
+      marcarCambios(true);
+    });
+    form.addEventListener('change', function(e) {
+      if (e.target.classList && e.target.classList.contains('importe')) formatearImporte(e.target);
+      refrescarFormulario();
+      marcarCambios(true);
+    });
+    // En las condiciones comerciales se pega solo texto (sin formatos de Word, mails, etc.)
+    document.getElementById('condiciones_comerciales').addEventListener('paste', function(e) {
+      e.preventDefault();
+      document.execCommand('insertText', false, (e.clipboardData || window.clipboardData).getData('text/plain'));
+    });
     window.addEventListener('beforeunload', function(e) {
       if (hayCambiosSinGuardar) { e.preventDefault(); e.returnValue = ''; }
     });
@@ -761,15 +807,130 @@
     document.getElementById('simbolo_moneda_mb').innerText = simbolo;
     document.querySelectorAll('.simbolo-abono').forEach(function(s) { s.innerText = simbolo; });
 
-    // Condiciones de precios/facturación según la moneda
-    document.querySelectorAll('.solo-usd').forEach(function(el) { el.style.display = enDolares ? '' : 'none'; });
-    document.querySelectorAll('.solo-ars').forEach(function(el) { el.style.display = enDolares ? 'none' : ''; });
+    actualizarCondiciones();
   }
 
-  // Función para dar formato de moneda con separador de miles
+  // Importe con separador de miles y siempre con centavos (1 -> 1,00). null = campo sin datos.
   function formatearMonedaVisual(valor) {
-    if (valor <= 0) return '';
+    if (valor === null || valor === undefined || isNaN(valor)) return '';
     return valor.toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  // Lee un importe escrito a mano: acepta "1.234,56", "1234,56", "1234.56" o "1.500" (miles)
+  function parsearNumero(texto) {
+    let t = String(texto || '').replace(/[^\d.,-]/g, '');
+    if (t === '' || t === '-') return null;
+    if (t.includes(',')) {
+      t = t.replace(/\./g, '').replace(',', '.');           // coma = decimales, puntos = miles
+    } else {
+      const partes = t.split('.');
+      if (partes.length > 2 || (partes.length === 2 && partes[1].length === 3)) t = t.replace(/\./g, '');   // puntos de miles
+    }
+    const n = parseFloat(t);
+    return isNaN(n) ? null : n;
+  }
+
+  // Campos de importe (precio del Mb, importe de instalación): al salir del campo se muestran con centavos
+  function formatearImporte(input) {
+    const n = parsearNumero(input.value);
+    const maxDec = parseInt(input.dataset.decimalesMax || '2', 10);
+    input.value = n === null ? '' : n.toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: maxDec });
+  }
+
+  function valorImporte(id) { return parsearNumero(document.getElementById(id).value); }
+
+  // Razón social y domicilios: siempre en IMPRENTA MAYÚSCULA (sin mover el cursor)
+  function pasarAMayusculas(input) {
+    const mayus = input.value.toLocaleUpperCase('es-AR');
+    if (mayus === input.value) return;
+    const inicio = input.selectionStart, fin = input.selectionEnd;
+    input.value = mayus;
+    if (inicio !== null) input.setSelectionRange(inicio, fin);
+  }
+
+  // ==========================================================
+  // CONDICIONES COMERCIALES
+  // Texto estándar según la moneda del abono. Se puede editar para casos particulares:
+  // en ese caso se guarda en la solicitud y deja de regenerarse solo.
+  // ==========================================================
+  function textoCondicionesEstandar(enDolares) {
+    const precios = enDolares
+      ? 'Son en Dólares Estadounidenses y se mantendrán durante toda la vigencia del contrato.'
+      : 'El cargo de instalación es en Dólares Estadounidenses y los abonos mensuales en Pesos Argentinos. Se mantendrán durante toda la vigencia del contrato.';
+    const facturacion = enDolares
+      ? 'Toda la facturación se emitirá en pesos a la cotización del dólar transferencia vendedor del Banco de la Nación Argentina al cierre de las operaciones del día inmediato anterior a la fecha de emisión de la factura.'
+      : 'Los cargos expresados en Dólares Estadounidenses se facturarán en pesos a la cotización del dólar transferencia vendedor del Banco de la Nación Argentina al cierre de las operaciones del día inmediato anterior a la fecha de emisión de la factura.';
+    return '<h4>Precios.</h4><ul>' +
+        '<li>' + precios + '</li>' +
+        '<li>No incluyen IVA, impuesto, tasa, cargo o contribución alguna, presente o futuro, los que de ser aplicables estarán a cargo del Cliente y serán incluidos en las facturas mensuales.</li>' +
+      '</ul><h4>Facturación.</h4><ul>' +
+        '<li>' + facturacion + '</li>' +
+        '<li>El Cargo Mensual se facturará por “mes adelantado”.</li>' +
+      '</ul><h4>Forma de pago.</h4><ul>' +
+        '<li><strong>Cargo Mensual:</strong> Contado dentro de los 15 días corridos de la fecha de emisión de la factura.</li>' +
+        '<li><strong>Cargo de Habilitación:</strong> Contado dentro de los 15 días con la primera factura.</li>' +
+      '</ul>';
+  }
+
+  // Si el texto no fue editado, se regenera (por ejemplo al cambiar la moneda)
+  function actualizarCondiciones() {
+    const caja = document.getElementById('condiciones_comerciales');
+    if (caja.dataset.manual) return;
+    const moneda = document.getElementById('moneda_mb').value;
+    if (caja.dataset.moneda !== moneda || caja.innerHTML === '') {
+      caja.innerHTML = textoCondicionesEstandar(moneda === 'Dolares');
+      caja.dataset.moneda = moneda;
+    }
+  }
+
+  function mostrarEstadoCondiciones() {
+    const manual = !!document.getElementById('condiciones_comerciales').dataset.manual;
+    const estado = document.getElementById('estado_condiciones');
+    estado.innerText = manual
+      ? 'Condiciones particulares (editadas para este cliente).'
+      : 'Texto estándar. Se puede editar para casos particulares.';
+    estado.classList.toggle('modificado', manual);
+    document.getElementById('btn_restaurar_condiciones').style.display = manual ? '' : 'none';
+  }
+
+  function marcarCondicionesManual() {
+    document.getElementById('condiciones_comerciales').dataset.manual = '1';
+    mostrarEstadoCondiciones();
+  }
+
+  function restaurarCondiciones() {
+    if (!confirm('¿Reemplazar las condiciones editadas por el texto estándar?')) return;
+    const caja = document.getElementById('condiciones_comerciales');
+    caja.dataset.manual = '';
+    caja.dataset.moneda = '';
+    actualizarCondiciones();
+    mostrarEstadoCondiciones();
+    marcarCambios(true);
+  }
+
+  // Solo se conserva el formato básico (títulos, listas, negrita...); sin estilos, scripts ni atributos
+  const ETIQUETAS_PERMITIDAS = ['H4', 'UL', 'OL', 'LI', 'STRONG', 'B', 'EM', 'I', 'U', 'BR', 'P', 'DIV', 'SPAN'];
+
+  function sanitizarHTML(html) {
+    const plantilla = document.createElement('template');
+    plantilla.innerHTML = html;
+    (function limpiar(nodo) {
+      for (const hijo of Array.from(nodo.childNodes)) {
+        if (hijo.nodeType === Node.ELEMENT_NODE) {
+          if (!ETIQUETAS_PERMITIDAS.includes(hijo.tagName)) {
+            if (['SCRIPT', 'STYLE', 'IFRAME', 'OBJECT', 'EMBED'].includes(hijo.tagName)) { hijo.remove(); continue; }
+            limpiar(hijo);
+            hijo.replaceWith.apply(hijo, Array.from(hijo.childNodes));   // deja el texto, quita la etiqueta
+            continue;
+          }
+          for (const atributo of Array.from(hijo.attributes)) hijo.removeAttribute(atributo.name);
+          limpiar(hijo);
+        } else if (hijo.nodeType !== Node.TEXT_NODE) {
+          hijo.remove();   // comentarios, etc.
+        }
+      }
+    })(plantilla.content);
+    return plantilla.innerHTML.trim();
   }
 
   // 2. Formato de Ancho de Banda
@@ -795,10 +956,22 @@
     input.value = v;
   }
 
-  // 3.1 Teléfono: característica + número = 10 dígitos (ej: 351 123-4567, 3541 123-456, 11 1234-5678)
+  // 3.1 Teléfonos: característica + número = 10 dígitos (ej: 351 123-4567, 3541 123-456, 11 1234-5678)
+  // [característica, número, campo oculto con el teléfono completo]
+  const TELEFONOS = [
+    ['tel_caracteristica', 'tel_numero', 'telefonos'],
+    ['contacto_domicilio_car', 'contacto_domicilio_num', 'contacto_domicilio'],
+    ['contacto_tecnico_car', 'contacto_tecnico_num', 'contacto_tecnico'],
+    ['contacto_comercial_car', 'contacto_comercial_num', 'contacto_comercial']
+  ];
+
   function formatearTelefono() {
-    const car = document.getElementById('tel_caracteristica');
-    const num = document.getElementById('tel_numero');
+    TELEFONOS.forEach(function(ids) { formatearUnTelefono(ids[0], ids[1], ids[2]); });
+  }
+
+  function formatearUnTelefono(idCar, idNum, idCompleto) {
+    const car = document.getElementById(idCar);
+    const num = document.getElementById(idNum);
 
     // Característica: solo dígitos, sin el 0 inicial, hasta 4
     const c = car.value.replace(/\D/g, '').replace(/^0+/, '').slice(0, 4);
@@ -814,7 +987,7 @@
     num.setCustomValidity((c !== '' || n !== '') && !completo
       ? 'El teléfono debe tener 10 dígitos entre característica y número. Ej: 351 123-4567 o 3541 123-456.'
       : '');
-    document.getElementById('telefonos').value = completo ? c + ' ' + num.value : '';
+    document.getElementById(idCompleto).value = completo ? c + ' ' + num.value : '';
   }
 
   // 4. Mostrar/Ocultar Agente de Retención
@@ -854,11 +1027,13 @@
   // 6. MOTOR DE CÁLCULO ACTUALIZADO
   // Valores calculados del contrato (se usan en pantalla y se guardan en la base)
   function obtenerCalculos() {
-    const cuotas = parseInt(document.getElementById('cant_21').value) || 1;
-    const cargoUnico = parseFloat(document.getElementById('imp_21').value) || 0;
+    const valorCuotas = parseInt(document.getElementById('cant_21').value, 10);
+    const cuotas = isNaN(valorCuotas) ? 1 : valorCuotas;
+    // Sin cuotas (0) no hay cargo por única vez
+    const cargoUnico = cuotas === 0 ? 0 : (valorImporte('imp_21') || 0);
     const meses = parseInt(document.getElementById('cant_22').value) || 0;
     // Abono mensual = precio del Mb × ancho de banda contratado (Mbps)
-    const precioMb = parseFloat(document.getElementById('precio_mb').value) || 0;
+    const precioMb = valorImporte('precio_mb') || 0;
     const mbps = parseInt(document.getElementById('ancho_banda').value.replace(/\D/g, ''), 10) || 0;
     const abonoMensual = precioMb * mbps;
     const fechaContrato = document.getElementById('fecha_contrato').value;
@@ -868,7 +1043,7 @@
       // Instalación / cargos por única vez: siempre en dólares
       cargos_unica_vez_usd: redondear(cargoUnico),
       cuotas_cargo_unico: cuotas,
-      cuota_cargo_unico_usd: redondear(cargoUnico / cuotas),
+      cuota_cargo_unico_usd: cuotas > 0 ? redondear(cargoUnico / cuotas) : 0,
       // Abonos: en la moneda elegida
       moneda_abono: abonoEnDolares ? 'USD' : 'ARS',
       abono_mensual: redondear(abonoMensual),
@@ -884,29 +1059,44 @@
   function calcularTotales() {
     const c = obtenerCalculos();
 
-    document.getElementById('sub_21').value = formatearMonedaVisual(c.cuota_cargo_unico_usd);
-    document.getElementById('tot_21').value = formatearMonedaVisual(c.cargos_unica_vez_usd);
-    document.getElementById('imp_22').value = formatearMonedaVisual(c.abono_mensual);
-    document.getElementById('tot_22').value = formatearMonedaVisual(c.abonos_total);
+    // 3.1: con 0 cuotas no hay cargo, el importe queda en 0,00 y no se edita
+    const imp21 = document.getElementById('imp_21');
+    const sinCuotas = c.cuotas_cargo_unico === 0;
+    if (sinCuotas && document.activeElement !== imp21) imp21.value = formatearMonedaVisual(0);
+    imp21.readOnly = sinCuotas;
+    const hayCargo = sinCuotas || valorImporte('imp_21') !== null;
 
+    // 3.2: el abono se calcula cuando están el precio del Mb y el ancho de banda
+    const hayAbono = valorImporte('precio_mb') !== null && document.getElementById('ancho_banda').value.trim() !== '';
+    const hayTotalAbonos = hayAbono && c.plazo_meses > 0;
+
+    const unicaVez = hayCargo ? c.cargos_unica_vez_usd : null;
+    const abonos = hayTotalAbonos ? c.abonos_total : null;
+
+    document.getElementById('sub_21').value = formatearMonedaVisual(hayCargo ? c.cuota_cargo_unico_usd : null);
+    document.getElementById('tot_21').value = formatearMonedaVisual(unicaVez);
+    document.getElementById('imp_22').value = formatearMonedaVisual(hayAbono ? c.abono_mensual : null);
+    document.getElementById('tot_22').value = formatearMonedaVisual(abonos);
+
+    // 3.3: se completa solo con los datos de 3.1 y 3.2
     const textoMeses = c.plazo_meses > 0 ? c.plazo_meses + ' Meses' : '';
     document.getElementById('plazo_contrato').value = textoMeses;
     document.getElementById('duracion_contrato').value = textoMeses;
 
-    document.getElementById('cargos_abonos').value = formatearMonedaVisual(c.abonos_total);
-    document.getElementById('cargos_unica_vez').value = formatearMonedaVisual(c.cargos_unica_vez_usd);
+    document.getElementById('cargos_unica_vez').value = formatearMonedaVisual(unicaVez);
+    document.getElementById('cargos_abonos').value = formatearMonedaVisual(abonos);
 
     // Valor total: en dólares se suma; en pesos se muestran las dos monedas por separado
     const simboloTotal = document.getElementById('simbolo_total');
     const valorTotal = document.getElementById('valor_total_contrato');
+    const hayTotal = unicaVez !== null || abonos !== null;
     if (c.moneda_abono === 'USD') {
       simboloTotal.style.display = '';
-      valorTotal.value = formatearMonedaVisual(c.valor_total_contrato_usd);
+      valorTotal.value = hayTotal ? formatearMonedaVisual((unicaVez || 0) + (abonos || 0)) : '';
     } else {
       simboloTotal.style.display = 'none';
-      const fmt = function(n) { return n.toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
-      valorTotal.value = (c.cargos_unica_vez_usd > 0 || c.abonos_total > 0)
-        ? 'u$s ' + fmt(c.cargos_unica_vez_usd) + ' + $ ' + fmt(c.abonos_total)
+      valorTotal.value = hayTotal
+        ? 'u$s ' + formatearMonedaVisual(unicaVez || 0) + ' + $ ' + formatearMonedaVisual(abonos || 0)
         : '';
     }
   }
@@ -984,8 +1174,10 @@
   // Cada solicitud se guarda como un archivo en la carpeta de Teams.
   // El Excel de base de datos lee esa carpeta con Power Query.
   // ==========================================================
-  const VERSION_FORMATO = 1;
-  const CAMPOS_NUMERICOS = ['precio_mb', 'cant_21', 'imp_21', 'cant_22', 'ip_asignadas'];
+  // v2: importes con coma decimal, teléfonos de contacto, condiciones comerciales editables, sin cuenta/contrato
+  const VERSION_FORMATO = 2;
+  const CAMPOS_NUMERICOS = ['cant_21', 'cant_22', 'ip_asignadas'];
+  const CAMPOS_IMPORTE = ['precio_mb', 'imp_21'];   // se muestran con coma decimal y centavos, se guardan como número
   const CAMPOS_MBPS = ['ancho_banda', 'techo_mbps'];   // se muestran con separador de miles, se guardan como número
 
   let idSolicitudActual = null;   // ID de la solicitud abierta (null = todavía no se guardó)
@@ -1035,6 +1227,7 @@
     actualizarCuadraditos(form.elements['correo_tecnico'].value, 'cajas-tecnico');
     actualizarCuadraditos(form.elements['correo_comercial'].value, 'cajas-comercial');
     document.getElementById('texto_id_solicitud').innerText = idSolicitudActual || '(sin guardar)';
+    mostrarEstadoCondiciones();
   }
 
   // Lee los campos cargados con formato uniforme (números como números, vacíos como null)
@@ -1050,15 +1243,21 @@
       } else if (CAMPOS_MBPS.includes(el.name)) {
         const n = parseInt(el.value.replace(/\D/g, ''), 10);
         datos[el.name] = isNaN(n) ? null : n;
+      } else if (CAMPOS_IMPORTE.includes(el.name)) {
+        datos[el.name] = parsearNumero(el.value);
       } else if (CAMPOS_NUMERICOS.includes(el.name)) {
         const n = parseFloat(el.value);
         datos[el.name] = isNaN(n) ? null : n;
       } else {
         let v = el.value.trim();
         if (el.type === 'email') v = v.toLowerCase();
+        if (el.classList.contains('mayusculas')) v = v.toLocaleUpperCase('es-AR');
         datos[el.name] = v === '' ? null : v;
       }
     }
+    // Condiciones comerciales: solo se guardan si se editaron (null = texto estándar)
+    const condiciones = document.getElementById('condiciones_comerciales');
+    datos.condiciones_comerciales = condiciones.dataset.manual ? sanitizarHTML(condiciones.innerHTML) : null;
     return datos;
   }
 
@@ -1267,6 +1466,11 @@
   function limpiarMarcas() {
     ['localidad_instalacion', 'provincia_instalacion'].forEach(function(id) { document.getElementById(id).dataset.manual = ''; });
     ['desc_21', 'desc_22'].forEach(function(id) { document.getElementById(id).dataset.auto = ''; });
+    // Condiciones comerciales: vuelven al texto estándar
+    const condiciones = document.getElementById('condiciones_comerciales');
+    condiciones.dataset.manual = '';
+    condiciones.dataset.moneda = '';
+    condiciones.innerHTML = '';
   }
 
   // ==========================================================
@@ -1301,7 +1505,20 @@
       const el = form.elements[nombre];   // para radios devuelve el grupo, y .value marca la opción
       if (!el) continue;
       if (valor === null || valor === undefined) { el.value = ''; continue; }
-      el.value = CAMPOS_MBPS.includes(nombre) ? Number(valor).toLocaleString('es-AR') : String(valor);
+      if (CAMPOS_MBPS.includes(nombre)) {
+        el.value = Number(valor).toLocaleString('es-AR');
+      } else if (CAMPOS_IMPORTE.includes(nombre)) {
+        el.value = String(valor);   // número guardado (punto decimal) -> se muestra con coma y centavos
+        formatearImporte(el);
+      } else {
+        el.value = String(valor);
+      }
+    }
+    // Condiciones comerciales particulares guardadas en la solicitud
+    const condiciones = document.getElementById('condiciones_comerciales');
+    if (registro.datos.condiciones_comerciales) {
+      condiciones.innerHTML = sanitizarHTML(registro.datos.condiciones_comerciales);
+      condiciones.dataset.manual = '1';
     }
     // Si la localidad/provincia de instalación difiere de la de la cuenta, fue cargada a mano
     const pares = [['localidad_instalacion', 'localidad_comercial'], ['provincia_instalacion', 'provincia_comercial']];
@@ -1380,7 +1597,7 @@
     document.getElementsByName('tipo_solicitud').forEach(function(r) { r.checked = false; });
     // En una renovación no se cobra instalación
     document.getElementById('cant_21').value = '1';
-    document.getElementById('imp_21').value = '0';
+    document.getElementById('imp_21').value = formatearMonedaVisual(0);
     refrescarFormulario();
     marcarCambios(true);
     mostrarEstado('Renovación basada en ' + idSolicitudOrigen + ': elegí el Tipo de Solicitud');

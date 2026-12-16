@@ -20,17 +20,28 @@ let
     // Columnas que siempre existen, aunque la carpeta esté vacía o un archivo no las tenga
     ColumnasBase = {
         "id_solicitud", "solicitud_origen", "guardado",
-        "persona_n", "suministro_n", "cuenta_n", "contrato_n", "razon_social", "cuit",
+        "persona_n", "suministro_n", "relev_tecnico", "instalacion", "razon_social", "cuit",
         "tipo_servicio", "tipo_solicitud", "plan_dinamico", "ancho_banda", "techo_mbps",
         "fecha_contrato", "vigencia_desde", "vencimiento", "plazo_meses",
         "moneda_abono", "precio_mb", "abono_mensual", "abonos_total",
         "cargos_unica_vez_usd", "cuotas_cargo_unico", "cuota_cargo_unico_usd", "valor_total_contrato_usd",
         "responsable_cuenta", "delegacion", "clasificacion_cliente",
         "iva", "domicilio", "localidad", "provincia", "codigo_postal", "telefonos",
-        "correo_domicilio", "correo_tecnico", "correo_comercial",
+        "correo_domicilio", "contacto_domicilio", "correo_tecnico", "contacto_tecnico",
+        "correo_comercial", "contacto_comercial",
         "direccion_instalacion", "localidad_instalacion", "provincia_instalacion",
         "extremo_a_lugar", "extremo_a_localidad", "extremo_b_lugar", "extremo_b_localidad",
-        "desc_21", "desc_22", "archivo"
+        "desc_21", "desc_22", "condiciones_comerciales", "archivo"
+    },
+
+    // Campos auxiliares del formulario que no se muestran (el teléfono completo ya está en su columna)
+    // y campos de versiones anteriores del formulario que ya no se usan (N° Cuenta / N° Contrato)
+    ColumnasOcultas = {
+        "tel_caracteristica", "tel_numero",
+        "contacto_domicilio_car", "contacto_domicilio_num",
+        "contacto_tecnico_car", "contacto_tecnico_num",
+        "contacto_comercial_car", "contacto_comercial_num",
+        "cuenta_n", "contrato_n"
     },
 
     // Orden de columnas en el resultado
@@ -93,7 +104,7 @@ let
             })
     ),
     ListaFilas = Filas[Fila],
-    Columnas = List.Distinct(ColumnasBase & List.Combine(List.Transform(ListaFilas, Record.FieldNames))),
+    Columnas = List.RemoveItems(List.Distinct(ColumnasBase & List.Combine(List.Transform(ListaFilas, Record.FieldNames))), ColumnasOcultas),
     Tabla = ATabla(ListaFilas, Columnas),
 
     // Si el mismo N° de solicitud está en más de un archivo (ej. una copia descargada dos veces),
@@ -103,7 +114,7 @@ let
 
     ConTipos = Table.TransformColumnTypes(SinDuplicados, {
         {"id_solicitud", type text}, {"solicitud_origen", type text},
-        {"persona_n", type text}, {"suministro_n", type text}, {"cuenta_n", type text}, {"contrato_n", type text},
+        {"persona_n", type text}, {"suministro_n", type text}, {"relev_tecnico", type text}, {"instalacion", type text},
         {"ancho_banda", Int64.Type}, {"techo_mbps", Int64.Type}, {"plazo_meses", Int64.Type}, {"cuotas_cargo_unico", Int64.Type},
         {"precio_mb", type number}, {"abono_mensual", type number}, {"abonos_total", type number},
         {"cargos_unica_vez_usd", type number}, {"cuota_cargo_unico_usd", type number}, {"valor_total_contrato_usd", type number},
@@ -112,7 +123,9 @@ let
 
     // "guardado" viene en hora UTC: se pasa a hora local
     GuardadoLocal = Table.TransformColumns(ConTipos, {{"guardado",
-        each if _ = null then null else DateTime.From(DateTimeZone.ToLocal(DateTimeZone.FromText(_))), type datetime}}),
+        each if _ = null then null else DateTime.From(DateTimeZone.ToLocal(DateTimeZone.FromText(_))), type datetime},
+        // Las condiciones editadas se guardan como HTML: en la base solo se indica si son las estándar
+        {"condiciones_comerciales", each if _ = null or _ = "" then "Estándar" else "Particulares", type text}}),
 
     Hoy = Date.From(DateTime.LocalNow()),
     ConEstado = Table.AddColumn(GuardadoLocal, "estado_vigencia",

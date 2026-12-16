@@ -177,6 +177,7 @@
     <tr><td><span class="boton primario">Guardar solicitud</span></td><td>Controla los campos obligatorios, guarda el .json y ofrece exportar el PDF.</td></tr>
     <tr><td><span class="boton">Exportar PDF / Imprimir</span></td><td>Genera el PDF de nuevo (por ejemplo, después de una corrección).</td></tr>
   </table>
+  <div class="nota"><b>Arriba del formulario</b> aparece el <b>N° de solicitud</b> (por ejemplo <code>SOL-20261210-101500-K7Q</code>). Lo asigna el formulario al guardar y no cambia aunque se edite la solicitud. Es el número que usa la base para identificarla.</div>
 </section>
 
 <section>
@@ -186,21 +187,26 @@
     <tr><th>Sección</th><th>Qué tener en cuenta</th></tr>
     <tr><td class="ancho"><b>1. Gestión y Clasificación</b></td><td>
       <ul style="margin: 0;">
-        <li><b>Moneda del abono</b>: Pesos o Dólares. La <b>instalación siempre es en u$s</b>.</li>
+        <li><b>Moneda del abono</b>: viene en Dólares; se puede cambiar a Pesos. La <b>instalación siempre es en u$s</b>.</li>
+        <li><b>Relev. Técnico</b> e <b>Instalación</b>: opcionales.</li>
+        <li><b>Precios</b>: siempre con centavos; si escribís <code>1</code> queda <code>1,00</code>.</li>
         <li><b>Ancho de banda</b>: solo el número (ej. <code>1000</code>); el formulario le pone los puntos.</li>
         <li><b>Internet Dinámico</b>: aparece el plan <b>S1 a S4</b>. No tiene Up Grade, Down Grade ni Renovación (aparecen en gris).</li>
         <li><b>Internet Dedicado</b> con Up Grade, Down Grade o Renovación: aparece el <b>Techo (Mbps)</b> del vínculo.</li>
       </ul></td></tr>
     <tr><td class="ancho"><b>2. Datos TEL-KIT y de la Cuenta</b></td><td>
       <ul style="margin: 0;">
-        <li><b>Cuenta N°, Persona N°, Contrato N° y Suministro N°</b> no son obligatorios: se completan después, cuando el sistema los asigna (sección 5).</li>
+        <li><b>Persona N° y Suministro N°</b> no son obligatorios: se completan después, cuando el sistema los asigna (sección 5).</li>
+        <li><b>Razón social y domicilio</b> quedan siempre en MAYÚSCULAS.</li>
         <li><b>Teléfono</b>: característica sin 0 (<code>351</code>, <code>3543</code>) y número sin 15. Entre los dos suman 10 dígitos; el guion se pone solo.</li>
-        <li>Los emails se guardan en minúscula.</li>
+        <li>Los emails se guardan en minúscula. Cada uno tiene un <b>teléfono de contacto</b> opcional, con el mismo formato.</li>
       </ul></td></tr>
     <tr><td class="ancho"><b>3. Facturación y Contrato</b></td><td>
       <ul style="margin: 0;">
-        <li><b>3.1</b>: cuotas e importe total de la instalación, en u$s.</li>
+        <li><b>3.1</b>: cuotas e importe total de la instalación, en u$s. El subtotal y el total se calculan solos; con <b>0 cuotas</b> o importe 0 todo queda en 0,00.</li>
         <li><b>3.2</b>: el importe mensual se calcula solo (<b>precio del Mb × Mbps</b>) y el total es el importe por la cantidad de meses.</li>
+        <li><b>3.3</b> se completa sola con los datos de 3.1 y 3.2.</li>
+        <li><b>Condiciones Comerciales</b>: texto estándar según la moneda. Para un caso particular, hacé clic en el texto y editalo; queda marcado como <i>condiciones particulares</i> y se guarda con la solicitud. <span class="boton">Restaurar texto estándar</span> lo vuelve al original.</li>
         <li><b>Las descripciones se escriben solas</b> según el servicio y el tipo de solicitud, y no se editan. Si una parte aparece <b>[entre corchetes]</b>, falta cargar ese dato (dirección, localidad, techo, etc.).</li>
       </ul></td></tr>
     <tr><td class="ancho"><b>4. Calificación del cliente</b></td><td>Si Veraz o Dpto. Admin. tienen <b>Antecedentes</b> o <b>Requiere Autorización</b>, se pide <b>Autorizado por</b>.</td></tr>
@@ -209,12 +215,13 @@
       <ul style="margin: 0;">
         <li>La localidad y la provincia se copian de la cuenta. Si la instalación es en otro lugar, escribilas a mano y dejan de copiarse.</li>
         <li><b>Transporte de Datos</b>: se cargan los dos extremos del enlace (<b>A</b> y <b>B</b>), cada uno con su lugar y localidad.</li>
+        <li>Las <b>coordenadas</b> son opcionales.</li>
       </ul></td></tr>
   </table>
 
   <figure class="recorte">
-    <img src="cap_facturacion_recorte.png" style="width: 140mm;">
-    <figcaption>Sección 3: descripciones automáticas y cálculos (300 Mbps × u$s 2,50 = u$s 750 por mes; × 12 meses = u$s 9.000)</figcaption>
+    <img src="cap_facturacion_recorte.png" style="width: 100mm;">
+    <figcaption>Sección 3: descripciones y cálculos automáticos (300 Mbps × u$s 2,50 = u$s 750 por mes; × 12 meses = u$s 9.000) y condiciones comerciales</figcaption>
   </figure>
 </section>
 
@@ -233,13 +240,12 @@
   </ol>
   <div class="ojo"><b>Si Edge avisa que el archivo ya existe</b>
     Hay otra solicitud con el mismo servicio, tipo, cliente, Mbps y mes. <b>No la reemplaces</b>: tocá <b>No</b> y agregale algo al final del nombre (por ejemplo <code>(2)</code>).</div>
-  <div class="nota"><b>Arriba del formulario</b> aparece el <b>N° de solicitud</b> (por ejemplo <code>SOL-20261210-101500-K7Q</code>). Lo asigna el formulario al guardar y no cambia aunque se edite la solicitud. Es el número que usa la base para identificarla.</div>
 </section>
 
 <!-- ===================== 5. EDITAR ===================== -->
 <section>
   <h2><span class="num">5</span>Editar una solicitud</h2>
-  <p>Sirve para <b>completar datos que llegan después</b> (Cuenta, Persona, Contrato y <b>Suministro N°</b>) o para <b>corregir errores</b> de carga.</p>
+  <p>Sirve para <b>completar datos que llegan después</b> (<b>Persona N°</b> y <b>Suministro N°</b>) o para <b>corregir errores</b> de carga.</p>
   <ol class="pasos">
     <li>Tocá <span class="boton">Abrir solicitud…</span> y elegí el <b>.json</b> en la carpeta <code>SOLICITUDES</code>.</li>
     <li>Completá o corregí lo que haga falta.</li>
@@ -261,7 +267,7 @@
     <li>El formulario copia todos los datos y además:
       <ul>
         <li>pone la <b>fecha de hoy</b>;</li>
-        <li>deja la <b>instalación (3.1) en u$s 0</b> (si en algún caso se cobra, escribí el importe);</li>
+        <li>deja la <b>instalación (3.1) en u$s 0,00</b> (si en algún caso se cobra, escribí el importe);</li>
         <li>deja vacío el <b>Tipo de Solicitud</b> y el N° de solicitud queda <i>(sin guardar)</i>.</li>
       </ul></li>
     <li>Elegí <b>Renovación</b>, <b>Up Grade</b> o <b>Down Grade</b>.</li>
