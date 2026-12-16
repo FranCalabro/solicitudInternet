@@ -806,8 +806,6 @@
 
     document.getElementById('simbolo_moneda_mb').innerText = simbolo;
     document.querySelectorAll('.simbolo-abono').forEach(function(s) { s.innerText = simbolo; });
-
-    actualizarCondiciones();
   }
 
   // Importe con separador de miles y siempre con centavos (1 -> 1,00). null = campo sin datos.
@@ -850,10 +848,20 @@
 
   // ==========================================================
   // CONDICIONES COMERCIALES
-  // Texto estándar según la moneda del abono. Se puede editar para casos particulares:
-  // en ese caso se guarda en la solicitud y deja de regenerarse solo.
+  // Texto estándar según la moneda del abono, el tipo de solicitud y las cuotas de 3.1.
+  // Se puede editar para casos particulares: en ese caso se guarda en la solicitud y deja de regenerarse solo.
   // ==========================================================
-  function textoCondicionesEstandar(enDolares) {
+  function opcionesCondiciones() {
+    const cuotas = parseInt(document.getElementById('cant_21').value, 10) || 0;
+    return {
+      enDolares: document.getElementById('moneda_mb').value === 'Dolares',
+      habilitacion: esAlta(valorRadio('tipo_solicitud')),   // solo Nuevo Cliente / Nuevo Producto
+      enCuotas: cuotas === 2 || cuotas === 3
+    };
+  }
+
+  function textoCondicionesEstandar(op) {
+    const enDolares = op.enDolares;
     const precios = enDolares
       ? 'Son en Dólares Estadounidenses y se mantendrán durante toda la vigencia del contrato.'
       : 'El cargo de instalación es en Dólares Estadounidenses y los abonos mensuales en Pesos Argentinos. Se mantendrán durante toda la vigencia del contrato.';
@@ -868,18 +876,20 @@
         '<li>El Cargo Mensual se facturará por “mes adelantado”.</li>' +
       '</ul><h4>Forma de pago.</h4><ul>' +
         '<li><strong>Cargo Mensual:</strong> Contado dentro de los 15 días corridos de la fecha de emisión de la factura.</li>' +
-        '<li><strong>Cargo de Habilitación:</strong> Contado dentro de los 15 días con la primera factura.</li>' +
+        (op.habilitacion ? '<li><strong>Cargo de Habilitación:</strong> Contado dentro de los 15 días con la primera factura.</li>' : '') +
+        (op.enCuotas ? '<li><strong>Condición de pago:</strong> Seña del 30% a la firma del contrato y saldo restante (70%) en dos (2) cuotas iguales y consecutivas, a facturarse conjuntamente con los dos primeros abonos mensuales.</li>' : '') +
       '</ul>';
   }
 
-  // Si el texto no fue editado, se regenera (por ejemplo al cambiar la moneda)
+  // Si el texto no fue editado, se regenera cuando cambia la moneda, el tipo de solicitud o las cuotas
   function actualizarCondiciones() {
     const caja = document.getElementById('condiciones_comerciales');
     if (caja.dataset.manual) return;
-    const moneda = document.getElementById('moneda_mb').value;
-    if (caja.dataset.moneda !== moneda || caja.innerHTML === '') {
-      caja.innerHTML = textoCondicionesEstandar(moneda === 'Dolares');
-      caja.dataset.moneda = moneda;
+    const op = opcionesCondiciones();
+    const clave = JSON.stringify(op);
+    if (caja.dataset.clave !== clave || caja.innerHTML === '') {
+      caja.innerHTML = textoCondicionesEstandar(op);
+      caja.dataset.clave = clave;
     }
   }
 
@@ -887,7 +897,7 @@
     const manual = !!document.getElementById('condiciones_comerciales').dataset.manual;
     const estado = document.getElementById('estado_condiciones');
     estado.innerText = manual
-      ? 'Condiciones particulares (editadas para este cliente).'
+      ? 'Condiciones particulares (editadas para este cliente; no se ajustan solas a la moneda, el tipo de solicitud ni las cuotas).'
       : 'Texto estándar. Se puede editar para casos particulares.';
     estado.classList.toggle('modificado', manual);
     document.getElementById('btn_restaurar_condiciones').style.display = manual ? '' : 'none';
@@ -902,7 +912,7 @@
     if (!confirm('¿Reemplazar las condiciones editadas por el texto estándar?')) return;
     const caja = document.getElementById('condiciones_comerciales');
     caja.dataset.manual = '';
-    caja.dataset.moneda = '';
+    caja.dataset.clave = '';
     actualizarCondiciones();
     mostrarEstadoCondiciones();
     marcarCambios(true);
@@ -1219,6 +1229,7 @@
     verificarCalificacion();
     verificarDomicilio();
     actualizarSegunServicio();
+    actualizarCondiciones();   // después de actualizarSegunServicio, que puede desmarcar el tipo de solicitud
     espejarDatos();
     calcularTotales();
     actualizarDescripciones();
@@ -1469,7 +1480,7 @@
     // Condiciones comerciales: vuelven al texto estándar
     const condiciones = document.getElementById('condiciones_comerciales');
     condiciones.dataset.manual = '';
-    condiciones.dataset.moneda = '';
+    condiciones.dataset.clave = '';
     condiciones.innerHTML = '';
   }
 
