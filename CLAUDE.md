@@ -29,9 +29,9 @@ Objetivo a futuro: comparar contra facturación ("neto"). El usuario escribe en 
   - la moneda (textos de Precios/Facturación distintos para USD y ARS);
   - **Cargo de Habilitación**: solo en Nuevo Cliente / Nuevo Producto;
   - **Condición de pago**: 3 cuotas = seña 30% + saldo 70% en 2 cuotas con los dos primeros abonos; 2 cuotas = seña 30% + saldo 70% en 1 cuota con el primer abono;
-  - **95% Percentil**: agrega en Facturación el ítem del Cargo Mensual con el ancho de banda contratado (`textoVelocidad`: desde 1.000 Mbps se escribe en Gbps).
+  - **95% Percentil**: agrega en Facturación el ítem del Cargo Mensual con el ancho de banda contratado. Va junto con el ítem de "mes adelantado" (confirmado por el usuario).
   - Si se edita a mano queda `dataset.manual`, ya no se regenera y se guarda sanitizado en `datos.condiciones_comerciales` (`null` = estándar). "Restaurar texto estándar" lo vuelve atrás.
-- **95% Percentil** (`percentil_95` Sí/No, obligatorio; `actualizarPercentil`, `admitePercentil()`): solo en Internet Dedicado, con cualquier tipo de solicitud. Sí → pide `techo_mbps` y cambia la descripción 3.2; No → "Abono mensual Servicio Internet X Mbps". El cálculo del abono no cambia. Un JSON sin `percentil_95` queda sin responder y conserva el techo hasta que se elija.
+- **95% Percentil** (`percentil_95` Sí/No, obligatorio; `actualizarPercentil`, `admitePercentil()`): solo en Internet Dedicado, con cualquier tipo de solicitud. Sí → pide `techo_mbps`, cambia la descripción 3.2 y muestra el importe unitario del Mbps en 3.2 (`#caja_unitario_22`, solo lectura; con varios sitios ya figura el precio de cada uno); No → "Abono mensual Servicio Internet X Mbps". El cálculo del abono no cambia. Un JSON sin `percentil_95` queda sin responder y conserva el techo hasta que se elija.
 - Descripciones 3.1/3.2 automáticas según servicio + tipo (`generarDescripciones(n)`, por sitio).
 - **Varios sitios** (v3, `MAX_SITIOS = 20` = el primero + 19; botón "+ Agregar sitio de instalación" en 3.1 y al final de la sección 6):
   - Sitio 1 = los campos estáticos de siempre (ids/names viejos). Los sitios extra se generan por JS (`htmlSuministroSitio`, `htmlFila21`, `htmlFila22`) o se clonan (`clonarBloqueSitio`, bloque de la sección 6) sin id/name.
@@ -41,6 +41,8 @@ Objetivo a futuro: comparar contra facturación ("neto"). El usuario escribe en 
   - `validarSumaMbps()`: la suma de Mbps de los sitios tiene que ser igual a `#ancho_banda` (setCustomValidity).
   - JSON: el sitio 1 también queda en los campos planos (compatibilidad). `datos.sitios[]` = datos por sitio; `calculado.sitios[]` = `{sitio_n, cargos_unica_vez_usd, cuota_cargo_unico_usd, abono_mensual, abonos_total}`; `calculado.cantidad_sitios`. Los campos de `calculado` sin sufijo son los totales de la solicitud. Un JSON v2 se abre como un solo sitio.
   - `cargarRegistro` crea primero los sitios extra y después carga los valores.
+
+- **Unidades: siempre Mbps, nunca Gbps** (es parte de la estandarización), con separador de miles (`6.000 Mbps`).
 
 ## Excel
 

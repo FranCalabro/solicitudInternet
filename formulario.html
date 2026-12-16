@@ -558,6 +558,11 @@
               <div class="input-moneda"><span class="simbolo-abono">u$s</span><input type="text" data-campo="precio_mb" class="importe precio-sitio" data-decimales-max="4" inputmode="decimal" placeholder="0,00"></div>
             </div>
           </div>
+          <!-- Con 95% Percentil y un solo sitio: las condiciones comerciales remiten a este importe -->
+          <div id="caja_unitario_22" style="display: none; margin-top: 8px; max-width: 220px;">
+            <label>Importe unitario del Mbps</label>
+            <div class="input-moneda"><span class="simbolo-abono">u$s</span><input type="text" id="unitario_22" readonly tabindex="-1"></div>
+          </div>
         </div>
         <div>
           <label>Importe mensual <span style="font-weight: normal; color: #666; font-size: 12px;">(Precio del Mb × Mbps)</span></label>
@@ -1105,6 +1110,10 @@
       if (!p.dataset.manual && document.activeElement !== p) p.value = precioGeneral;
     }
 
+    // Con 95% Percentil el precio del Mb tiene que figurar en 3.2 (con varios sitios ya figura en cada uno)
+    document.getElementById('caja_unitario_22').style.display = (total === 1 && admitePercentil()) ? '' : 'none';
+    document.getElementById('unitario_22').value = precioGeneral;
+
     document.querySelectorAll('.btn-agregar-sitio').forEach(function(b) { b.disabled = total >= MAX_SITIOS; });
     document.querySelectorAll('.info-sitios').forEach(function(s) {
       s.innerText = total > 1 ? total + ' sitios (máximo ' + MAX_SITIOS + ')' : '';
@@ -1168,17 +1177,8 @@
       enDolares: document.getElementById('moneda_mb').value === 'Dolares',
       habilitacion: esAlta(valorRadio('tipo_solicitud')),   // solo Nuevo Cliente / Nuevo Producto
       cuotas: (cuotas === 2 || cuotas === 3) ? cuotas : 0,   // 2 = seña + 1 cuota; 3 = seña + 2 cuotas
-      percentil: admitePercentil() ? textoVelocidad(document.getElementById('ancho_banda').value) : ''   // ancho de banda contratado
+      percentil: admitePercentil() ? textoCampo('ancho_banda', 'ancho de banda') + ' Mbps' : ''   // ancho de banda contratado (siempre en Mbps)
     };
-  }
-
-  // Ancho de banda para las condiciones: desde 1.000 Mbps en Gbps ("6.000" -> "6 Gbps", "300" -> "300 Mbps")
-  function textoVelocidad(texto) {
-    const mbps = parseInt(texto.replace(/\D/g, ''), 10) || 0;
-    if (!mbps) return '[ancho de banda]';
-    return mbps >= 1000
-      ? (mbps / 1000).toLocaleString('es-AR', { maximumFractionDigits: 3 }) + ' Gbps'
-      : mbps + ' Mbps';
   }
 
   function textoCondicionesEstandar(op) {
@@ -1806,7 +1806,7 @@
 
     // Internet Dedicado: el abono depende de si admite 95% Percentil, no del tipo de solicitud
     const abonoDedicado = admitePercentil()
-      ? 'Abono Mensual de Servicio de Internet Dedicado con ancho de banda ' + mbps + ' a (Vínculo hasta ' + textoCampo('techo_mbps', 'techo') + ' Mbps) - 95 % Percentil'
+      ? 'Abono Mensual de Servicio de Internet Dedicado con ancho de banda ' + mbps + ' (Vínculo hasta ' + textoCampo('techo_mbps', 'techo') + ' Mbps) - 95 % Percentil'
       : 'Abono mensual Servicio Internet ' + mbps + (valorRadio('percentil_95') ? '' : ' [indicar si admite 95% Percentil]');
 
     if (servicio === 'Internet Dedicado' && esAlta(tipo)) {
