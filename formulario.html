@@ -94,11 +94,33 @@
     #condiciones_comerciales:hover { box-shadow: inset 0 0 0 1px #b7d3c3; }
     #condiciones_comerciales:focus { box-shadow: inset 0 0 0 2px #0f5132; background: #fff; }
 
+    /* VARIOS SITIOS DE INSTALACIÓN (lo marcado solo-multisitio se ve cuando hay más de un sitio) */
+    #formularioEpec:not(.multisitio) .solo-multisitio,
+    #formularioEpec:not(.multisitio) .etiqueta-sitio-inline { display: none !important; }
+    .etiqueta-sitio-inline { font-weight: normal; color: #0f5132; }
+    .fila-sitios { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 15px; }
+    .fila-sitios:empty { display: none; }
+    .etiqueta-sitio { display: inline-block; background: #e8f5e9; color: #0f5132; font-weight: bold; font-size: 13px; padding: 4px 10px; border-radius: 12px; margin-top: 26px; }
+    .btn-quitar { display: block; margin-top: 6px; padding: 3px 8px; border: 1px solid #c53030; background: #fff; color: #c53030; border-radius: 4px; cursor: pointer; font-size: 12px; font-family: inherit; }
+    .btn-quitar:hover { background: #fff5f5; }
+    .acciones-sitios { display: flex; align-items: center; gap: 10px; margin: 0 0 15px 0; }
+    .btn-agregar-sitio { padding: 6px 12px; border: 1px dashed #0f5132; background: #f3faf5; color: #0f5132; border-radius: 4px; cursor: pointer; font-weight: 600; font-family: inherit; font-size: 13px; }
+    .btn-agregar-sitio:hover { background: #e8f5e9; }
+    .btn-agregar-sitio:disabled { opacity: 0.5; cursor: not-allowed; }
+    .info-sitios { font-size: 12px; color: #666; }
+    .banda-sitio { display: grid; grid-template-columns: 1fr 1.3fr; gap: 10px; margin-top: 8px; }
+    .banda-sitio label { font-size: 12px; }
+    .aviso-mbps { font-size: 13px; padding: 8px 0; color: #0f5132; }
+    .aviso-mbps.error { color: #c53030; font-weight: bold; }
+    .bloque-sitio:not([data-sitio="1"]) { border-top: 2px dashed #b7d3c3; padding-top: 12px; margin-top: 10px; }
+    .titulo-sitio { display: flex; justify-content: space-between; align-items: center; font-weight: bold; color: #0f5132; margin: 0 0 12px 0; padding-bottom: 4px; border-bottom: 1px solid #e2e8f0; }
+    .titulo-sitio .btn-quitar { margin-top: 0; display: inline-block; }
+
     /* PANTALLAS CHICAS */
     @media (max-width: 700px) {
       body { padding: 8px; }
       .contenedor { padding: 16px; }
-      .fila, .fila-3, .fila-4, .fila-4-iguales, .bloque-firma { grid-template-columns: 1fr; }
+      .fila, .fila-3, .fila-4, .fila-4-iguales, .bloque-firma, .fila-sitios { grid-template-columns: 1fr; }
       .radio-group { flex-wrap: wrap; }
     }
 
@@ -141,6 +163,9 @@
       .correo-contacto { margin-bottom: 10px; }
       .tel-contacto { margin-top: 4px; }
       #condiciones_comerciales { box-shadow: none !important; }
+      .bloque-sitio { break-inside: avoid; }
+      .etiqueta-sitio { margin-top: 18px; padding: 2px 8px; font-size: 11px; }
+      .banda-sitio { margin-top: 4px; gap: 6px; }
       .tabla-firmas { margin-top: 5px; }
       .tabla-firmas td { height: 75px; }
       .firmas-container { margin-top: 15px; padding-top: 15px; }
@@ -318,8 +343,10 @@
       <div class="titulo-seccion" style="margin-top: 0;">DATOS TEL-KIT</div>
       <div class="fila">
         <div><label>Persona N°</label><input type="text" name="persona_n" placeholder="Se completa al asignarse"></div>
-        <div><label>Suministro N°</label><input type="text" name="suministro_n" placeholder="Se completa al asignarse"></div>
+        <div class="sitio-parte" data-sitio="1"><label>Suministro N°<span class="etiqueta-sitio-inline"> (Sitio 1)</span></label><input type="text" id="suministro_n" name="suministro_n" data-campo="suministro_n" placeholder="Se completa al asignarse"></div>
       </div>
+      <!-- Suministros de los sitios agregados (uno por sitio) -->
+      <div id="suministros_extra" class="fila-sitios"></div>
 
       <div style="margin-bottom: 25px;">
         <label>Clasificación Cliente *</label>
@@ -446,11 +473,12 @@
       <legend>3. Detalles de Facturación y Contrato</legend>
       
       <!-- 3.1 CARGOS A FACTURAR (CUOTAS) -->
+      <!-- Una fila por sitio de instalación (data-sitio). Las cuotas son las mismas para todos los sitios. -->
       <div class="titulo-seccion" style="margin-top: 0;">3.1 Cargos a Facturar (Dpto. Comercial)</div>
-      <div class="fila-4" style="align-items: start;">
+      <div class="fila-4 fila-sitio" data-sitio="1" style="align-items: start;">
         <div>
           <label>Cuotas *</label>
-          <select id="cant_21" name="cant_21" required onchange="calcularTotales()">
+          <select id="cant_21" name="cant_21" required>
             <option value="0">0</option>
             <option value="1" selected>1</option>
             <option value="2">2</option>
@@ -458,41 +486,50 @@
           </select>
         </div>
         <div>
-          <label>Descripción *</label>
-          <textarea id="desc_21" name="desc_21" rows="3" required data-guardar="si"></textarea>
+          <label>Descripción *<span class="etiqueta-sitio-inline"> (Sitio 1)</span></label>
+          <textarea id="desc_21" name="desc_21" data-campo="desc_21" rows="3" required data-guardar="si"></textarea>
         </div>
         <div>
           <label>Importe Total *</label>
           <div class="input-moneda">
             <span>u$s</span>
-            <input type="text" id="imp_21" name="imp_21" class="importe" data-guardar="si" inputmode="decimal" required placeholder="0,00">
+            <input type="text" id="imp_21" name="imp_21" data-campo="imp_21" class="importe" data-guardar="si" inputmode="decimal" required placeholder="0,00">
           </div>
         </div>
-        <div style="display: flex; flex-direction: column; gap: 10px;">
-          <div>
-            <label style="color: #555; font-size: 13px;">Subtotal (por cuota)</label>
-            <div class="input-moneda">
-              <span>u$s</span>
-              <input type="text" id="sub_21" name="sub_21" readonly tabindex="-1" style="background-color: #f9f9f9; padding: 8px;">
+        <div id="lugar_totales_21_arriba">
+          <div id="totales_21" style="display: flex; flex-direction: column; gap: 10px;">
+            <div>
+              <label style="color: #555; font-size: 13px;">Subtotal (por cuota)<span class="etiqueta-sitio-inline"> – todos los sitios</span></label>
+              <div class="input-moneda">
+                <span>u$s</span>
+                <input type="text" id="sub_21" name="sub_21" readonly tabindex="-1" style="background-color: #f9f9f9; padding: 8px;">
+              </div>
             </div>
-          </div>
-          <div>
-            <!-- COLOR: Verde oscuro para el Total -->
-            <label style="color: #0f5132;">Total</label>
-            <div class="input-moneda">
-              <span style="background: #0f5132; color: white; border-color: #0f5132;">u$s</span>
-              <input type="text" id="tot_21" name="tot_21" readonly tabindex="-1" style="font-weight: bold; border-color: #0f5132; background-color: #e8f5e9; padding: 8px;">
+            <div>
+              <!-- COLOR: Verde oscuro para el Total -->
+              <label style="color: #0f5132;">Total<span class="etiqueta-sitio-inline"> – todos los sitios</span></label>
+              <div class="input-moneda">
+                <span style="background: #0f5132; color: white; border-color: #0f5132;">u$s</span>
+                <input type="text" id="tot_21" name="tot_21" readonly tabindex="-1" style="font-weight: bold; border-color: #0f5132; background-color: #e8f5e9; padding: 8px;">
+              </div>
             </div>
           </div>
         </div>
       </div>
+      <div id="sitios_extra_21"></div>
+      <div class="fila-4 solo-multisitio" id="fila_totales_21"><div></div><div></div><div></div><div id="lugar_totales_21_abajo"></div></div>
+      <div class="acciones-sitios no-imprimir">
+        <button type="button" class="btn-agregar-sitio" onclick="agregarSitio()">+ Agregar sitio de instalación</button>
+        <span class="info-sitios"></span>
+      </div>
 
       <!-- 3.2 CARGO POR ABONOS -->
+      <!-- Una fila por sitio. Con varios sitios, cada uno tiene su ancho de banda y su precio del Mb. -->
       <div class="titulo-seccion">3.2 Cargo por Abonos de Servicios</div>
-      <div class="fila-4">
+      <div class="fila-4 fila-sitio" data-sitio="1">
         <div>
           <label>Cantidad (Meses) *</label>
-          <select id="cant_22" name="cant_22" required onchange="calcularTotales()">
+          <select id="cant_22" name="cant_22" required>
             <option value="">Elegir...</option>
             <option value="1">1</option>
             <option value="12">12</option>
@@ -500,25 +537,56 @@
           </select>
         </div>
         <div>
-          <label>Descripción *</label>
-          <textarea id="desc_22" name="desc_22" rows="3" required data-guardar="si"></textarea>
+          <label>Descripción *<span class="etiqueta-sitio-inline"> (Sitio 1)</span></label>
+          <textarea id="desc_22" name="desc_22" data-campo="desc_22" rows="3" required data-guardar="si"></textarea>
+          <div class="banda-sitio solo-multisitio">
+            <div>
+              <label>Mbps del sitio *</label>
+              <input type="text" data-campo="ancho_banda" class="mbps-sitio" inputmode="numeric" placeholder="Ej: 100" oninput="formatearAnchoBanda(this)">
+            </div>
+            <div>
+              <label>Precio del Mb *</label>
+              <div class="input-moneda"><span class="simbolo-abono">u$s</span><input type="text" data-campo="precio_mb" class="importe precio-sitio" data-decimales-max="4" inputmode="decimal" placeholder="0,00"></div>
+            </div>
+          </div>
         </div>
         <div>
           <label>Importe mensual <span style="font-weight: normal; color: #666; font-size: 12px;">(Precio del Mb × Mbps)</span></label>
           <div class="input-moneda">
             <span class="simbolo-abono">$</span>
-            <input type="text" id="imp_22" name="imp_22" readonly tabindex="-1">
+            <input type="text" id="imp_22" name="imp_22" data-campo="imp_22" readonly tabindex="-1">
           </div>
         </div>
         <div>
           <label>Total</label>
           <div class="input-moneda">
             <span class="simbolo-abono">$</span>
-            <input type="text" id="tot_22" name="tot_22" readonly tabindex="-1">
+            <input type="text" id="tot_22" name="tot_22" data-campo="tot_22" readonly tabindex="-1">
           </div>
         </div>
       </div>
-
+      <div id="sitios_extra_22"></div>
+      <div class="fila-4 solo-multisitio" id="fila_totales_22">
+        <div></div>
+        <div>
+          <label>Todos los sitios</label>
+          <div id="suma_mbps" class="aviso-mbps"></div>
+        </div>
+        <div>
+          <label>Importe mensual total</label>
+          <div class="input-moneda">
+            <span class="simbolo-abono">$</span>
+            <input type="text" id="imp_22_total" readonly tabindex="-1">
+          </div>
+        </div>
+        <div>
+          <label style="color: #0f5132;">Total</label>
+          <div class="input-moneda">
+            <span class="simbolo-abono">$</span>
+            <input type="text" id="tot_22_total" readonly tabindex="-1" style="font-weight: bold;">
+          </div>
+        </div>
+      </div>
       <!-- 3.3 DURACIÓN Y VALOR TOTAL -->
       <div class="titulo-seccion">3.3 Duración y Valor Total del Contrato</div>
       
@@ -624,11 +692,14 @@
     <!-- ========================================== -->
     <fieldset>
       <legend>6. Datos para la Instalación (Dpto. Técnico)</legend>
-      
+
+      <!-- Un bloque por sitio de instalación. Los sitios agregados son copias de este bloque (ver agregarSitio). -->
+      <div class="bloque-sitio" data-sitio="1">
+      <div class="titulo-sitio solo-multisitio"><span class="nombre-sitio">Sitio 1</span></div>
       <div class="fila">
         <div>
           <label>Domicilio *</label>
-          <select id="domicilio_instalacion" name="domicilio_instalacion" required onchange="verificarDomicilio()">
+          <select id="domicilio_instalacion" name="domicilio_instalacion" data-campo="domicilio_instalacion" required>
             <option value="">Seleccionar...</option>
             <option value="Empalme">Empalme</option>
             <option value="Policia">Policia</option>
@@ -639,46 +710,46 @@
           </select>
         </div>
         <!-- Aparece solo si eligen ET o Sitio EPEC -->
-        <div id="caja_detalle_domicilio" style="display: none;">
+        <div data-caja="detalle" style="display: none;">
           <label style="color: #e53e3e;">Detalle de ET / Sitio EPEC *</label>
-          <input type="text" id="detalle_domicilio" name="detalle_domicilio" class="mayusculas" placeholder="Especificar detalle o ubicación..." style="border-color: #e53e3e;">
+          <input type="text" id="detalle_domicilio" name="detalle_domicilio" data-campo="detalle_domicilio" class="mayusculas" placeholder="Especificar detalle o ubicación..." style="border-color: #e53e3e;">
         </div>
       </div>
 
       <!-- Internet Dedicado / Dinámico: un solo lugar de instalación -->
-      <div id="caja_lugar_unico">
+      <div data-caja="lugar">
         <div class="fila">
           <div>
             <label>Dirección de instalación *</label>
-            <input type="text" id="direccion_instalacion" name="direccion_instalacion" class="mayusculas" placeholder="Calle y número o referencia del sitio">
+            <input type="text" id="direccion_instalacion" name="direccion_instalacion" data-campo="direccion_instalacion" class="mayusculas" placeholder="Calle y número o referencia del sitio">
           </div>
           <div>
             <label>Localidad de instalación * <span style="font-weight: normal; color: #666; font-size: 12px;">(se copia de la cuenta, se puede cambiar)</span></label>
-            <input type="text" id="localidad_instalacion" name="localidad_instalacion" oninput="marcarManual(this)">
+            <input type="text" id="localidad_instalacion" name="localidad_instalacion" data-campo="localidad_instalacion" oninput="marcarManual(this)">
           </div>
         </div>
       </div>
 
       <!-- Transporte de Datos: enlace entre dos extremos -->
-      <div id="caja_extremos" style="display: none;">
+      <div data-caja="extremos" style="display: none;">
         <div class="fila">
           <div>
             <label>Extremo A: lugar / dirección *</label>
-            <input type="text" id="extremo_a_lugar" name="extremo_a_lugar" class="mayusculas">
+            <input type="text" id="extremo_a_lugar" name="extremo_a_lugar" data-campo="extremo_a_lugar" class="mayusculas">
           </div>
           <div>
             <label>Extremo A: localidad *</label>
-            <input type="text" id="extremo_a_localidad" name="extremo_a_localidad">
+            <input type="text" id="extremo_a_localidad" name="extremo_a_localidad" data-campo="extremo_a_localidad">
           </div>
         </div>
         <div class="fila">
           <div>
             <label>Extremo B: lugar / dirección *</label>
-            <input type="text" id="extremo_b_lugar" name="extremo_b_lugar" class="mayusculas">
+            <input type="text" id="extremo_b_lugar" name="extremo_b_lugar" data-campo="extremo_b_lugar" class="mayusculas">
           </div>
           <div>
             <label>Extremo B: localidad *</label>
-            <input type="text" id="extremo_b_localidad" name="extremo_b_localidad">
+            <input type="text" id="extremo_b_localidad" name="extremo_b_localidad" data-campo="extremo_b_localidad">
           </div>
         </div>
       </div>
@@ -686,11 +757,11 @@
       <div class="fila">
         <div>
           <label>Coordenadas</label>
-          <input type="text" name="coordenadas" placeholder="Ej: -31.4201, -64.1888 (opcional)">
+          <input type="text" id="coordenadas" name="coordenadas" data-campo="coordenadas" placeholder="Ej: -31.4201, -64.1888 (opcional)">
         </div>
         <div>
           <label>Provincia de instalación *</label>
-          <select id="provincia_instalacion" name="provincia_instalacion" required onchange="marcarManual(this)">
+          <select id="provincia_instalacion" name="provincia_instalacion" data-campo="provincia_instalacion" required onchange="marcarManual(this)">
             <option value="Córdoba">Córdoba</option>
             <option value="Buenos Aires">Buenos Aires</option>
             <option value="Catamarca">Catamarca</option>
@@ -707,18 +778,23 @@
         <div>
           <label>Equipamiento U.M. *</label>
           <div class="radio-group">
-            <label><input type="radio" name="equipamiento_um" value="Provee Cliente" required> Provee Cliente</label>
-            <label><input type="radio" name="equipamiento_um" value="Provee EPEC"> Provee EPEC</label>
+            <label><input type="radio" name="equipamiento_um" data-campo="equipamiento_um" value="Provee Cliente" required> Provee Cliente</label>
+            <label><input type="radio" name="equipamiento_um" data-campo="equipamiento_um" value="Provee EPEC"> Provee EPEC</label>
           </div>
         </div>
         <div>
           <label>N° de direcciones IP asignadas *</label>
-          <input type="number" name="ip_asignadas" min="0" max="64" step="1" required placeholder="0 - 64" style="width: 150px;">
+          <input type="number" id="ip_asignadas" name="ip_asignadas" data-campo="ip_asignadas" min="0" max="64" step="1" required placeholder="0 - 64" style="width: 150px;">
         </div>
       </div>
-    </fieldset>
+      </div>
 
-    <!-- ========================================== -->
+      <div id="sitios_extra_6"></div>
+      <div class="acciones-sitios no-imprimir">
+        <button type="button" class="btn-agregar-sitio" onclick="agregarSitio()">+ Agregar sitio de instalación</button>
+        <span class="info-sitios"></span>
+      </div>
+    </fieldset>
     <!-- ZONA FINAL DE FIRMAS DEL CONTRATO          -->
     <!-- ========================================== -->
     <div class="firmas-container">
@@ -776,6 +852,7 @@
     form.addEventListener('input', function(e) {
       if (e.target.classList && e.target.classList.contains('mayusculas')) pasarAMayusculas(e.target);
       if (e.target.id === 'condiciones_comerciales') marcarCondicionesManual();
+      if (e.target.classList && e.target.classList.contains('precio-sitio')) marcarManual(e.target);
       refrescarFormulario();
       marcarCambios(true);
     });
@@ -836,6 +913,231 @@
   }
 
   function valorImporte(id) { return parsearNumero(document.getElementById(id).value); }
+
+  // ==========================================================
+  // SITIOS DE INSTALACIÓN
+  // El sitio 1 son los campos fijos del formulario (con sus id/name de siempre).
+  // "Agregar sitio de instalación" suma sitios 2..MAX_SITIOS: su N° de Suministro (sección 2),
+  // una fila en 3.1 y en 3.2 y un bloque de dirección en la sección 6.
+  // Cada parte de un sitio está dentro de un elemento con data-sitio="n" y sus campos llevan data-campo.
+  // Con más de un sitio, cada uno tiene su ancho de banda y su precio del Mb (por defecto, el general),
+  // y la suma de los anchos de banda tiene que ser igual al Ancho de Banda Contratado.
+  // ==========================================================
+  const MAX_SITIOS = 20;   // el sitio 1 + 19 agregados
+  const CAMPOS_SITIO = ['suministro_n', 'ancho_banda', 'precio_mb', 'imp_21', 'desc_21', 'desc_22',
+    'domicilio_instalacion', 'detalle_domicilio', 'direccion_instalacion', 'localidad_instalacion', 'provincia_instalacion',
+    'extremo_a_lugar', 'extremo_a_localidad', 'extremo_b_lugar', 'extremo_b_localidad',
+    'coordenadas', 'equipamiento_um', 'ip_asignadas'];
+
+  function cantidadSitios() { return document.querySelectorAll('.bloque-sitio[data-sitio]').length; }
+
+  function elementosSitio(n, nombre) {
+    return document.querySelectorAll('[data-sitio="' + n + '"] [data-campo="' + nombre + '"]');
+  }
+
+  function campoSitio(n, nombre) { return elementosSitio(n, nombre)[0] || null; }
+
+  function bloqueSitio(n) { return document.querySelector('.bloque-sitio[data-sitio="' + n + '"]'); }
+
+  function valorSitio(n, nombre) {
+    const els = elementosSitio(n, nombre);
+    if (!els.length) return '';
+    if (els[0].type === 'radio') {
+      const marcado = Array.from(els).find(function(r) { return r.checked; });
+      return marcado ? marcado.value : '';
+    }
+    return els[0].value.trim();
+  }
+
+  function ponerValorSitio(n, nombre, valor) {
+    const els = elementosSitio(n, nombre);
+    if (!els.length) return;
+    if (els[0].type === 'radio') {
+      els.forEach(function(r) { r.checked = (r.value === valor); });
+      return;
+    }
+    const el = els[0];
+    if (valor === null || valor === undefined) { el.value = ''; return; }
+    if (nombre === 'ancho_banda') el.value = Number(valor).toLocaleString('es-AR');
+    else if (el.classList.contains('importe')) { el.value = String(valor); formatearImporte(el); }
+    else el.value = String(valor);
+  }
+
+  // Mbps de un sitio (con un solo sitio, es el ancho de banda contratado)
+  function mbpsSitio(n) {
+    const el = cantidadSitios() > 1 ? campoSitio(n, 'ancho_banda') : document.getElementById('ancho_banda');
+    return parseInt(el.value.replace(/\D/g, ''), 10) || 0;
+  }
+
+  function precioSitio(n) {
+    return cantidadSitios() > 1 ? parsearNumero(campoSitio(n, 'precio_mb').value) : valorImporte('precio_mb');
+  }
+
+  function htmlSuministroSitio(n) {
+    return '<div data-sitio="' + n + '"><label>Suministro N° (<span class="nombre-sitio">Sitio ' + n + '</span>)</label>' +
+      '<input type="text" data-campo="suministro_n" placeholder="Se completa al asignarse"></div>';
+  }
+
+  function htmlFila21(n) {
+    return '<div class="fila-4 fila-sitio" data-sitio="' + n + '" style="align-items: start;">' +
+        '<div><span class="etiqueta-sitio nombre-sitio">Sitio ' + n + '</span>' +
+          '<button type="button" class="btn-quitar no-imprimir" onclick="quitarSitio(this)">Quitar sitio</button></div>' +
+        '<div><label>Descripción *</label><textarea data-campo="desc_21" rows="3" required></textarea></div>' +
+        '<div><label>Importe Total *</label><div class="input-moneda"><span>u$s</span>' +
+          '<input type="text" data-campo="imp_21" class="importe" inputmode="decimal" required placeholder="0,00"></div></div>' +
+        '<div></div>' +
+      '</div>';
+  }
+
+  function htmlFila22(n) {
+    return '<div class="fila-4 fila-sitio" data-sitio="' + n + '">' +
+        '<div><span class="etiqueta-sitio nombre-sitio">Sitio ' + n + '</span></div>' +
+        '<div><label>Descripción *</label><textarea data-campo="desc_22" rows="3" required></textarea>' +
+          '<div class="banda-sitio">' +
+            '<div><label>Mbps del sitio *</label><input type="text" data-campo="ancho_banda" class="mbps-sitio" inputmode="numeric" required placeholder="Ej: 100" oninput="formatearAnchoBanda(this)"></div>' +
+            '<div><label>Precio del Mb *</label><div class="input-moneda"><span class="simbolo-abono">u$s</span>' +
+              '<input type="text" data-campo="precio_mb" class="importe precio-sitio" data-decimales-max="4" inputmode="decimal" required placeholder="0,00"></div></div>' +
+          '</div></div>' +
+        '<div><label>Importe mensual</label><div class="input-moneda"><span class="simbolo-abono">u$s</span>' +
+          '<input type="text" data-campo="imp_22" readonly tabindex="-1"></div></div>' +
+        '<div><label>Total</label><div class="input-moneda"><span class="simbolo-abono">u$s</span>' +
+          '<input type="text" data-campo="tot_22" readonly tabindex="-1"></div></div>' +
+      '</div>';
+  }
+
+  // El bloque de la sección 6 es una copia vacía del bloque del sitio 1
+  function clonarBloqueSitio(n) {
+    const bloque = bloqueSitio(1).cloneNode(true);
+    bloque.dataset.sitio = n;
+    bloque.querySelectorAll('[id]').forEach(function(el) { el.removeAttribute('id'); });
+    bloque.querySelectorAll('input, select, textarea').forEach(function(el) {
+      if (el.type === 'radio') {
+        el.checked = false;
+      } else {
+        el.removeAttribute('name');   // solo los campos del sitio 1 van sueltos en el JSON; el resto va en "sitios"
+        if (el.tagName === 'SELECT') el.selectedIndex = 0; else el.value = '';
+      }
+      el.dataset.manual = '';
+      el.setCustomValidity('');
+    });
+    bloque.querySelector('.titulo-sitio').insertAdjacentHTML('beforeend',
+      '<button type="button" class="btn-quitar no-imprimir" onclick="quitarSitio(this)">Quitar sitio</button>');
+    return bloque;
+  }
+
+  function agregarSitio() {
+    const n = cantidadSitios() + 1;
+    if (n > MAX_SITIOS) {
+      alert('Se pueden cargar hasta ' + MAX_SITIOS + ' sitios de instalación por solicitud.');
+      return null;
+    }
+    // Al pasar de 1 a 2 sitios, el sitio 1 arranca con todo el ancho de banda contratado
+    if (n === 2) campoSitio(1, 'ancho_banda').value = document.getElementById('ancho_banda').value;
+
+    document.getElementById('suministros_extra').insertAdjacentHTML('beforeend', htmlSuministroSitio(n));
+    document.getElementById('sitios_extra_21').insertAdjacentHTML('beforeend', htmlFila21(n));
+    document.getElementById('sitios_extra_22').insertAdjacentHTML('beforeend', htmlFila22(n));
+    document.getElementById('sitios_extra_6').appendChild(clonarBloqueSitio(n));
+    renumerarSitios();
+    refrescarFormulario();
+    marcarCambios(true);
+    return n;
+  }
+
+  function quitarSitio(boton) {
+    const n = boton.closest('[data-sitio]').dataset.sitio;
+    if (!confirm('¿Quitar el sitio ' + n + ' con todos sus datos?')) return;
+    document.querySelectorAll('[data-sitio="' + n + '"]').forEach(function(el) { el.remove(); });
+    renumerarSitios();
+    refrescarFormulario();
+    marcarCambios(true);
+  }
+
+  function quitarSitiosAgregados() {
+    ['suministros_extra', 'sitios_extra_21', 'sitios_extra_22', 'sitios_extra_6'].forEach(function(id) {
+      document.getElementById(id).innerHTML = '';
+    });
+  }
+
+  // Después de quitar un sitio, los siguientes pasan a ocupar su número
+  function renumerarSitios() {
+    ['suministros_extra', 'sitios_extra_21', 'sitios_extra_22', 'sitios_extra_6'].forEach(function(id) {
+      Array.from(document.getElementById(id).children).forEach(function(parte, i) {
+        const n = i + 2;
+        parte.dataset.sitio = n;
+        parte.querySelectorAll('.nombre-sitio').forEach(function(s) { s.innerText = 'Sitio ' + n; });
+        parte.querySelectorAll('input[type="radio"]').forEach(function(r) { r.name = 'equipamiento_um_sitio_' + n; });
+      });
+    });
+  }
+
+  // Ajusta la pantalla según la cantidad de sitios (se llama desde refrescarFormulario)
+  function actualizarSitios() {
+    const total = cantidadSitios();
+    document.getElementById('formularioEpec').classList.toggle('multisitio', total > 1);
+
+    // Con varios sitios, el subtotal y el total de 3.1 van debajo de todas las filas
+    const totales = document.getElementById('totales_21');
+    const destino = document.getElementById(total > 1 ? 'lugar_totales_21_abajo' : 'lugar_totales_21_arriba');
+    if (totales.parentNode !== destino) destino.appendChild(totales);
+
+    const mbps1 = campoSitio(1, 'ancho_banda');
+    const precio1 = campoSitio(1, 'precio_mb');
+    mbps1.required = total > 1;
+    precio1.required = total > 1;
+    if (total === 1) {
+      mbps1.value = document.getElementById('ancho_banda').value;
+      precio1.dataset.manual = '';
+    }
+    // El precio del Mb de cada sitio sigue al general, salvo que se haya cambiado a mano
+    const precioGeneral = document.getElementById('precio_mb').value;
+    for (let n = 1; n <= total; n++) {
+      const p = campoSitio(n, 'precio_mb');
+      if (!p.dataset.manual && document.activeElement !== p) p.value = precioGeneral;
+    }
+
+    document.querySelectorAll('.btn-agregar-sitio').forEach(function(b) { b.disabled = total >= MAX_SITIOS; });
+    document.querySelectorAll('.info-sitios').forEach(function(s) {
+      s.innerText = total > 1 ? total + ' sitios (máximo ' + MAX_SITIOS + ')' : '';
+    });
+    validarSumaMbps();
+  }
+
+  // La suma de los Mbps de los sitios tiene que ser igual al Ancho de Banda Contratado
+  function validarSumaMbps() {
+    const general = document.getElementById('ancho_banda');
+    const aviso = document.getElementById('suma_mbps');
+    const total = cantidadSitios();
+    if (total === 1) { general.setCustomValidity(''); aviso.innerText = ''; return; }
+    let suma = 0;
+    for (let n = 1; n <= total; n++) suma += mbpsSitio(n);
+    const contratado = parseInt(general.value.replace(/\D/g, ''), 10) || 0;
+    const ok = suma === contratado;
+    const fmt = function(v) { return v.toLocaleString('es-AR'); };
+    aviso.innerText = 'Suma de los sitios: ' + fmt(suma) + ' Mbps de ' + fmt(contratado) + ' Mbps contratados' +
+      (ok ? ' ✓' : ' (deben coincidir)');
+    aviso.classList.toggle('error', !ok);
+    general.setCustomValidity(ok ? '' :
+      'El Ancho de Banda Contratado (' + fmt(contratado) + ' Mbps) tiene que ser igual a la suma de los Mbps de los sitios (' + fmt(suma) + ' Mbps).');
+  }
+
+  // Datos de un sitio para el JSON (números como números, vacíos como null)
+  function datosSitio(n) {
+    const d = { sitio_n: n };
+    for (const nombre of CAMPOS_SITIO) {
+      const v = valorSitio(n, nombre);
+      if (nombre === 'ancho_banda') d[nombre] = mbpsSitio(n) || null;
+      else if (nombre === 'precio_mb') d[nombre] = precioSitio(n);
+      else if (nombre === 'imp_21') d[nombre] = parsearNumero(v);
+      else if (nombre === 'ip_asignadas') d[nombre] = v === '' ? null : parseFloat(v);
+      else {
+        const el = campoSitio(n, nombre);
+        const texto = (el && el.classList.contains('mayusculas')) ? v.toLocaleUpperCase('es-AR') : v;
+        d[nombre] = texto === '' ? null : texto;
+      }
+    }
+    return d;
+  }
 
   // Razón social y domicilios: siempre en IMPRENTA MAYÚSCULA (sin mover el cursor)
   function pasarAMayusculas(input) {
@@ -1035,50 +1337,77 @@
     }
   }
 
-  // 6. MOTOR DE CÁLCULO ACTUALIZADO
-  // Valores calculados del contrato (se usan en pantalla y se guardan en la base)
+  // 6. MOTOR DE CÁLCULO
+  // Valores calculados del contrato (se usan en pantalla y se guardan en la base).
+  // Los totales suman todos los sitios; "sitios" trae el detalle de cada uno.
   function obtenerCalculos() {
     const valorCuotas = parseInt(document.getElementById('cant_21').value, 10);
     const cuotas = isNaN(valorCuotas) ? 1 : valorCuotas;
-    // Sin cuotas (0) no hay cargo por única vez
-    const cargoUnico = cuotas === 0 ? 0 : (valorImporte('imp_21') || 0);
     const meses = parseInt(document.getElementById('cant_22').value) || 0;
-    // Abono mensual = precio del Mb × ancho de banda contratado (Mbps)
-    const precioMb = valorImporte('precio_mb') || 0;
-    const mbps = parseInt(document.getElementById('ancho_banda').value.replace(/\D/g, ''), 10) || 0;
-    const abonoMensual = precioMb * mbps;
     const fechaContrato = document.getElementById('fecha_contrato').value;
     const abonoEnDolares = document.getElementById('moneda_mb').value === 'Dolares';
+    const total = cantidadSitios();
+
+    const sitios = [];
+    for (let n = 1; n <= total; n++) {
+      // Sin cuotas (0) no hay cargo por única vez
+      const cargo = cuotas === 0 ? 0 : (parsearNumero(campoSitio(n, 'imp_21').value) || 0);
+      // Abono mensual del sitio = precio del Mb × Mbps del sitio
+      const abono = (precioSitio(n) || 0) * mbpsSitio(n);
+      sitios.push({
+        sitio_n: n,
+        cargos_unica_vez_usd: redondear(cargo),
+        cuota_cargo_unico_usd: cuotas > 0 ? redondear(cargo / cuotas) : 0,
+        abono_mensual: redondear(abono),
+        abonos_total: redondear(abono * meses)
+      });
+    }
+    const sumar = function(campo) { return redondear(sitios.reduce(function(a, s) { return a + s[campo]; }, 0)); };
+    const cargoTotal = sumar('cargos_unica_vez_usd');
+    const abonosTotal = sumar('abonos_total');
 
     return {
       // Instalación / cargos por única vez: siempre en dólares
-      cargos_unica_vez_usd: redondear(cargoUnico),
+      cargos_unica_vez_usd: cargoTotal,
       cuotas_cargo_unico: cuotas,
-      cuota_cargo_unico_usd: cuotas > 0 ? redondear(cargoUnico / cuotas) : 0,
+      cuota_cargo_unico_usd: cuotas > 0 ? redondear(cargoTotal / cuotas) : 0,
       // Abonos: en la moneda elegida
       moneda_abono: abonoEnDolares ? 'USD' : 'ARS',
-      abono_mensual: redondear(abonoMensual),
+      abono_mensual: sumar('abono_mensual'),
       plazo_meses: meses,
-      abonos_total: redondear(abonoMensual * meses),
+      abonos_total: abonosTotal,
       // Solo se suman si todo está en la misma moneda
-      valor_total_contrato_usd: abonoEnDolares ? redondear(cargoUnico + abonoMensual * meses) : null,
+      valor_total_contrato_usd: abonoEnDolares ? redondear(cargoTotal + abonosTotal) : null,
       vigencia_desde: fechaContrato || null,
-      vencimiento: (fechaContrato && meses > 0) ? sumarMeses(fechaContrato, meses) : null
+      vencimiento: (fechaContrato && meses > 0) ? sumarMeses(fechaContrato, meses) : null,
+      cantidad_sitios: total,
+      sitios: sitios
     };
   }
 
   function calcularTotales() {
     const c = obtenerCalculos();
+    const total = c.cantidad_sitios;
 
-    // 3.1: con 0 cuotas no hay cargo, el importe queda en 0,00 y no se edita
-    const imp21 = document.getElementById('imp_21');
+    // 3.1: con 0 cuotas no hay cargo: los importes quedan en 0,00 y no se editan
     const sinCuotas = c.cuotas_cargo_unico === 0;
-    if (sinCuotas && document.activeElement !== imp21) imp21.value = formatearMonedaVisual(0);
-    imp21.readOnly = sinCuotas;
-    const hayCargo = sinCuotas || valorImporte('imp_21') !== null;
+    let hayCargo = sinCuotas;
+    for (let n = 1; n <= total; n++) {
+      const imp = campoSitio(n, 'imp_21');
+      if (sinCuotas && document.activeElement !== imp) imp.value = formatearMonedaVisual(0);
+      imp.readOnly = sinCuotas;
+      if (parsearNumero(imp.value) !== null) hayCargo = true;
+    }
 
-    // 3.2: el abono se calcula cuando están el precio del Mb y el ancho de banda
-    const hayAbono = valorImporte('precio_mb') !== null && document.getElementById('ancho_banda').value.trim() !== '';
+    // 3.2: el abono de cada sitio se calcula cuando están su precio del Mb y su ancho de banda
+    let hayAbono = false;
+    for (let n = 1; n <= total; n++) {
+      const s = c.sitios[n - 1];
+      const listo = precioSitio(n) !== null && mbpsSitio(n) > 0;
+      if (listo) hayAbono = true;
+      campoSitio(n, 'imp_22').value = formatearMonedaVisual(listo ? s.abono_mensual : null);
+      campoSitio(n, 'tot_22').value = formatearMonedaVisual(listo && c.plazo_meses > 0 ? s.abonos_total : null);
+    }
     const hayTotalAbonos = hayAbono && c.plazo_meses > 0;
 
     const unicaVez = hayCargo ? c.cargos_unica_vez_usd : null;
@@ -1086,9 +1415,8 @@
 
     document.getElementById('sub_21').value = formatearMonedaVisual(hayCargo ? c.cuota_cargo_unico_usd : null);
     document.getElementById('tot_21').value = formatearMonedaVisual(unicaVez);
-    document.getElementById('imp_22').value = formatearMonedaVisual(hayAbono ? c.abono_mensual : null);
-    document.getElementById('tot_22').value = formatearMonedaVisual(abonos);
-
+    document.getElementById('imp_22_total').value = formatearMonedaVisual(hayAbono ? c.abono_mensual : null);
+    document.getElementById('tot_22_total').value = formatearMonedaVisual(abonos);
     // 3.3: se completa solo con los datos de 3.1 y 3.2
     const textoMeses = c.plazo_meses > 0 ? c.plazo_meses + ' Meses' : '';
     document.getElementById('plazo_contrato').value = textoMeses;
@@ -1139,19 +1467,15 @@
     }
   }
 
-  // 8. Lógica: Detalle de Domicilio de Instalación (Sección 6)
+  // 8. Lógica: Detalle de Domicilio de Instalación (Sección 6), para cada sitio
   function verificarDomicilio() {
-    const comboDomicilio = document.getElementById('domicilio_instalacion');
-    const cajaDetalle = document.getElementById('caja_detalle_domicilio');
-    const inputDetalle = document.getElementById('detalle_domicilio');
-
-    if (comboDomicilio.value === 'ET' || comboDomicilio.value === 'Sitio EPEC') {
-      cajaDetalle.style.display = 'block';
-      inputDetalle.required = true;
-    } else {
-      cajaDetalle.style.display = 'none';
-      inputDetalle.required = false;
-      inputDetalle.value = '';
+    for (let n = 1; n <= cantidadSitios(); n++) {
+      const tipo = valorSitio(n, 'domicilio_instalacion');
+      const ver = tipo === 'ET' || tipo === 'Sitio EPEC';
+      const inputDetalle = campoSitio(n, 'detalle_domicilio');
+      bloqueSitio(n).querySelector('[data-caja="detalle"]').style.display = ver ? 'block' : 'none';
+      inputDetalle.required = ver;
+      if (!ver) inputDetalle.value = '';
     }
   }
 
@@ -1161,17 +1485,18 @@
     const localidadComercial = document.getElementById('localidad_comercial').value;
     const provinciaComercial = document.getElementById('provincia_comercial').value;
 
-    // Localidad/provincia de instalación: se copian de la cuenta salvo que se hayan cambiado a mano
-    const locInst = document.getElementById('localidad_instalacion');
-    const provInst = document.getElementById('provincia_instalacion');
-    if (document.getElementById('caja_lugar_unico').style.display === 'none') {
-      locInst.value = '';                       // Transporte de Datos: se usan los extremos A/B
-      locInst.dataset.manual = '';
-    } else if (!locInst.dataset.manual) {
-      locInst.value = localidadComercial;
+    // Localidad/provincia de instalación de cada sitio: se copian de la cuenta salvo que se hayan cambiado a mano
+    for (let n = 1; n <= cantidadSitios(); n++) {
+      const locInst = campoSitio(n, 'localidad_instalacion');
+      const provInst = campoSitio(n, 'provincia_instalacion');
+      if (bloqueSitio(n).querySelector('[data-caja="lugar"]').style.display === 'none') {
+        locInst.value = '';                       // Transporte de Datos: se usan los extremos A/B
+        locInst.dataset.manual = '';
+      } else if (!locInst.dataset.manual) {
+        locInst.value = localidadComercial;
+      }
+      if (!provInst.dataset.manual) provInst.value = provinciaComercial;
     }
-    if (!provInst.dataset.manual) provInst.value = provinciaComercial;
-
     const textoFirma = document.getElementById('texto_nombre_empresa');
     if (razonSocial.trim() !== '') {
       textoFirma.innerText = razonSocial;
@@ -1186,7 +1511,8 @@
   // El Excel de base de datos lee esa carpeta con Power Query.
   // ==========================================================
   // v2: importes con coma decimal, teléfonos de contacto, condiciones comerciales editables, sin cuenta/contrato
-  const VERSION_FORMATO = 2;
+  // v3: varios sitios de instalación (datos.sitios y calculado.sitios)
+  const VERSION_FORMATO = 3;
   const CAMPOS_NUMERICOS = ['cant_21', 'cant_22', 'ip_asignadas'];
   const CAMPOS_IMPORTE = ['precio_mb', 'imp_21'];   // se muestran con coma decimal y centavos, se guardan como número
   const CAMPOS_MBPS = ['ancho_banda', 'techo_mbps'];   // se muestran con separador de miles, se guardan como número
@@ -1232,6 +1558,7 @@
     actualizarSegunServicio();
     actualizarCondiciones();   // después de actualizarSegunServicio, que puede desmarcar el tipo de solicitud
     espejarDatos();
+    actualizarSitios();
     calcularTotales();
     actualizarDescripciones();
     actualizarFechaFirma();
@@ -1249,6 +1576,9 @@
     for (const el of form.elements) {
       // los campos calculados no se guardan (se recalculan), salvo los marcados con data-guardar
       if (!el.name || el.disabled || (el.readOnly && !el.dataset.guardar)) continue;
+      // los campos de los sitios agregados van en datos.sitios
+      const parte = el.closest('[data-sitio]');
+      if (parte && parte.dataset.sitio !== '1') continue;
       if (el.type === 'radio') {
         if (!(el.name in datos)) datos[el.name] = null;
         if (el.checked) datos[el.name] = el.value;
@@ -1270,6 +1600,9 @@
     // Condiciones comerciales: solo se guardan si se editaron (null = texto estándar)
     const condiciones = document.getElementById('condiciones_comerciales');
     datos.condiciones_comerciales = condiciones.dataset.manual ? sanitizarHTML(condiciones.innerHTML) : null;
+    // Sitios de instalación (el 1 repite los campos sueltos; con un solo sitio hay un único elemento)
+    datos.sitios = [];
+    for (let n = 1; n <= cantidadSitios(); n++) datos.sitios.push(datosSitio(n));
     return datos;
   }
 
@@ -1380,6 +1713,16 @@
     }
   }
 
+  // Muestra u oculta un bloque dentro de la sección 6 de un sitio (igual que mostrarCaja)
+  function mostrarCajaSitio(n, caja, mostrar, campos) {
+    bloqueSitio(n).querySelector('[data-caja="' + caja + '"]').style.display = mostrar ? '' : 'none';
+    for (const nombre of campos) {
+      const el = campoSitio(n, nombre);
+      el.required = mostrar;
+      if (!mostrar) { el.value = ''; el.dataset.manual = ''; }
+    }
+  }
+
   function actualizarSegunServicio() {
     const servicio = valorRadio('tipo_servicio');
 
@@ -1396,8 +1739,10 @@
 
     mostrarCaja('caja_plan_dinamico', servicio === 'Internet Dinámico', ['plan_dinamico']);
     mostrarCaja('caja_techo', servicio === 'Internet Dedicado' && esCambio(tipo), ['techo_mbps']);
-    mostrarCaja('caja_extremos', transporte, ['extremo_a_lugar', 'extremo_a_localidad', 'extremo_b_lugar', 'extremo_b_localidad']);
-    mostrarCaja('caja_lugar_unico', !transporte, ['direccion_instalacion', 'localidad_instalacion']);
+    for (let n = 1; n <= cantidadSitios(); n++) {
+      mostrarCajaSitio(n, 'extremos', transporte, ['extremo_a_lugar', 'extremo_a_localidad', 'extremo_b_lugar', 'extremo_b_localidad']);
+      mostrarCajaSitio(n, 'lugar', !transporte, ['direccion_instalacion', 'localidad_instalacion']);
+    }
   }
 
   // Texto de un campo, o una marca [entre corchetes] si todavía no se cargó
@@ -1406,15 +1751,21 @@
     return v !== '' ? v : '[' + faltante + ']';
   }
 
-  // Devuelve { d21, d22 } con los textos estándar, o null si la combinación no tiene texto definido
-  function generarDescripciones() {
+  function textoSitio(n, nombre, faltante) {
+    const v = valorSitio(n, nombre);
+    return v !== '' ? v : '[' + faltante + ']';
+  }
+
+  // Devuelve { d21, d22 } con los textos estándar del sitio n, o null si la combinación no tiene texto definido
+  function generarDescripciones(n) {
     const servicio = valorRadio('tipo_servicio');
     const tipo = valorRadio('tipo_solicitud');
 
-    const mbps = textoCampo('ancho_banda', 'ancho de banda') + ' Mbps';
-    const lugar = textoCampo('direccion_instalacion', 'dirección de instalación') + ', ' + textoCampo('localidad_instalacion', 'localidad');
-    const enlace = 'entre ' + textoCampo('extremo_a_lugar', 'extremo A') + ', ' + textoCampo('extremo_a_localidad', 'localidad A') +
-                   ' y ' + textoCampo('extremo_b_lugar', 'extremo B') + ', ' + textoCampo('extremo_b_localidad', 'localidad B');
+    // Con varios sitios, cada uno con su ancho de banda; con uno solo, el contratado
+    const mbps = (cantidadSitios() > 1 ? textoSitio(n, 'ancho_banda', 'ancho de banda') : textoCampo('ancho_banda', 'ancho de banda')) + ' Mbps';
+    const lugar = textoSitio(n, 'direccion_instalacion', 'dirección de instalación') + ', ' + textoSitio(n, 'localidad_instalacion', 'localidad');
+    const enlace = 'entre ' + textoSitio(n, 'extremo_a_lugar', 'extremo A') + ', ' + textoSitio(n, 'extremo_a_localidad', 'localidad A') +
+                   ' y ' + textoSitio(n, 'extremo_b_lugar', 'extremo B') + ', ' + textoSitio(n, 'extremo_b_localidad', 'localidad B');
 
     if (servicio === 'Internet Dedicado' && esAlta(tipo)) {
       return {
@@ -1452,21 +1803,23 @@
 
   // Con texto estándar: se completa solo y no se edita. Sin texto estándar: se escribe a mano.
   function actualizarDescripciones() {
-    const d = generarDescripciones();
-    const campos = [['desc_21', d ? d.d21 : null], ['desc_22', d ? d.d22 : null]];
-    for (const [id, texto] of campos) {
-      const el = document.getElementById(id);
-      if (texto) {
-        el.value = texto;
-        el.readOnly = true;
-        el.dataset.auto = '1';
-      } else {
-        if (el.dataset.auto) el.value = '';   // borrar un texto automático que ya no corresponde
-        el.readOnly = false;
-        el.dataset.auto = '';
+    for (let n = 1; n <= cantidadSitios(); n++) {
+      const d = generarDescripciones(n);
+      const campos = [['desc_21', d ? d.d21 : null], ['desc_22', d ? d.d22 : null]];
+      for (const [nombre, texto] of campos) {
+        const el = campoSitio(n, nombre);
+        if (texto) {
+          el.value = texto;
+          el.readOnly = true;
+          el.dataset.auto = '1';
+        } else {
+          if (el.dataset.auto) el.value = '';   // borrar un texto automático que ya no corresponde
+          el.readOnly = false;
+          el.dataset.auto = '';
+        }
+        el.style.height = 'auto';
+        el.style.height = (el.scrollHeight + 2) + 'px';
       }
-      el.style.height = 'auto';
-      el.style.height = (el.scrollHeight + 2) + 'px';
     }
   }
 
@@ -1476,15 +1829,16 @@
   }
 
   function limpiarMarcas() {
-    ['localidad_instalacion', 'provincia_instalacion'].forEach(function(id) { document.getElementById(id).dataset.manual = ''; });
-    ['desc_21', 'desc_22'].forEach(function(id) { document.getElementById(id).dataset.auto = ''; });
+    for (let n = 1; n <= cantidadSitios(); n++) {
+      ['localidad_instalacion', 'provincia_instalacion', 'precio_mb'].forEach(function(nombre) { campoSitio(n, nombre).dataset.manual = ''; });
+      ['desc_21', 'desc_22'].forEach(function(nombre) { campoSitio(n, nombre).dataset.auto = ''; });
+    }
     // Condiciones comerciales: vuelven al texto estándar
     const condiciones = document.getElementById('condiciones_comerciales');
     condiciones.dataset.manual = '';
     condiciones.dataset.clave = '';
     condiciones.innerHTML = '';
   }
-
   // ==========================================================
   // 11. EXPORTAR PDF
   // Usa el diálogo de impresión del navegador: elegir destino "Guardar como PDF"
@@ -1512,8 +1866,14 @@
     }
     const form = document.getElementById('formularioEpec');
     form.reset();
+    quitarSitiosAgregados();
     limpiarMarcas();
+    // Primero se crean los sitios agregados (vacíos); después se cargan todos los valores
+    const sitios = Array.isArray(registro.datos.sitios) ? registro.datos.sitios : [];
+    for (let i = 1; i < sitios.length && i < MAX_SITIOS; i++) agregarSitio();
+    // Campos sueltos (incluye el sitio 1). Los de los sitios agregados no tienen name y no se tocan acá.
     for (const [nombre, valor] of Object.entries(registro.datos)) {
+      if (nombre === 'sitios') continue;
       const el = form.elements[nombre];   // para radios devuelve el grupo, y .value marca la opción
       if (!el) continue;
       if (valor === null || valor === undefined) { el.value = ''; continue; }
@@ -1526,24 +1886,38 @@
         el.value = String(valor);
       }
     }
+    // Sitios de instalación (desde la versión 3 del formato). Las solicitudes anteriores tienen un solo sitio.
+    sitios.forEach(function(s, i) {
+      const n = i + 1;
+      if (n > MAX_SITIOS) return;
+      for (const nombre of CAMPOS_SITIO) {
+        if (n === 1 && nombre !== 'ancho_banda' && nombre !== 'precio_mb') continue;   // el sitio 1 ya se cargó arriba
+        if (nombre in s) ponerValorSitio(n, nombre, s[nombre]);
+      }
+    });
     // Condiciones comerciales particulares guardadas en la solicitud
     const condiciones = document.getElementById('condiciones_comerciales');
     if (registro.datos.condiciones_comerciales) {
       condiciones.innerHTML = sanitizarHTML(registro.datos.condiciones_comerciales);
       condiciones.dataset.manual = '1';
     }
-    // Si la localidad/provincia de instalación difiere de la de la cuenta, fue cargada a mano
-    const pares = [['localidad_instalacion', 'localidad_comercial'], ['provincia_instalacion', 'provincia_comercial']];
-    for (const [idInst, idCuenta] of pares) {
-      const inst = document.getElementById(idInst);
-      inst.dataset.manual = (inst.value.trim() !== '' && inst.value !== document.getElementById(idCuenta).value) ? '1' : '';
+    // Lo que difiere de la cuenta / del precio general fue cargado a mano
+    const precioGeneral = valorImporte('precio_mb');
+    for (let n = 1; n <= cantidadSitios(); n++) {
+      const pares = [['localidad_instalacion', 'localidad_comercial'], ['provincia_instalacion', 'provincia_comercial']];
+      for (const [nombre, idCuenta] of pares) {
+        const inst = campoSitio(n, nombre);
+        inst.dataset.manual = (inst.value.trim() !== '' && inst.value !== document.getElementById(idCuenta).value) ? '1' : '';
+      }
+      const precio = campoSitio(n, 'precio_mb');
+      const valor = parsearNumero(precio.value);
+      precio.dataset.manual = (cantidadSitios() > 1 && valor !== null && valor !== precioGeneral) ? '1' : '';
     }
     idSolicitudActual = registro.id_solicitud;
     idSolicitudOrigen = registro.solicitud_origen || null;
     refrescarFormulario();
     marcarCambios(false);
   }
-
   function confirmarDescarte() {
     return !hayCambiosSinGuardar || confirm('Hay cambios sin guardar. ¿Descartarlos?');
   }
@@ -1585,6 +1959,7 @@
   function nuevaSolicitud() {
     if (!confirmarDescarte()) return;
     document.getElementById('formularioEpec').reset();
+    quitarSitiosAgregados();
     limpiarMarcas();
     idSolicitudActual = null;
     idSolicitudOrigen = null;
@@ -1609,7 +1984,7 @@
     document.getElementsByName('tipo_solicitud').forEach(function(r) { r.checked = false; });
     // En una renovación no se cobra instalación
     document.getElementById('cant_21').value = '1';
-    document.getElementById('imp_21').value = formatearMonedaVisual(0);
+    for (let n = 1; n <= cantidadSitios(); n++) campoSitio(n, 'imp_21').value = formatearMonedaVisual(0);
     refrescarFormulario();
     marcarCambios(true);
     mostrarEstado('Renovación basada en ' + idSolicitudOrigen + ': elegí el Tipo de Solicitud');

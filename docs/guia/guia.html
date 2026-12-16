@@ -220,13 +220,26 @@
   </table>
 
   <figure class="recorte">
-    <img src="cap_facturacion_recorte.png" style="width: 100mm;">
+    <img src="cap_facturacion_recorte.png" style="width: 110mm;">
     <figcaption>Sección 3: descripciones y cálculos automáticos (300 Mbps × u$s 2,50 = u$s 750 por mes; × 12 meses = u$s 9.000) y condiciones comerciales</figcaption>
   </figure>
 </section>
 
-<!-- ===================== 4. GUARDAR Y PDF ===================== -->
 <section class="seguida">
+  <h3 style="margin-top: 0;">Varios sitios de instalación</h3>
+  <p>Cuando una misma solicitud incluye varios lugares (por ejemplo, varias sucursales del cliente):</p>
+  <ul>
+    <li>Tocá <span class="boton">+ Agregar sitio de instalación</span> (está en 3.1 y al final de la sección 6). Se pueden cargar <b>hasta 20 sitios</b> por solicitud (el primero + 19).</li>
+    <li>Cada sitio agregado suma su <b>N° de Suministro</b> (sección 2), una fila en <b>3.1</b> (descripción e importe de instalación), una fila en <b>3.2</b> y su bloque de <b>dirección</b> en la sección 6.</li>
+    <li>En 3.2 cada sitio tiene sus <b>Mbps</b> y su <b>precio del Mb</b> (viene el general y se puede cambiar). <b>La suma de los Mbps de los sitios tiene que ser igual al Ancho de Banda Contratado</b>; si no coincide, el formulario no deja guardar.</li>
+    <li>Las cuotas y los meses son los mismos para todos los sitios. Los totales de 3.1, 3.2 y la sección 3.3 suman todos los sitios.</li>
+    <li><span class="boton">Quitar sitio</span> lo elimina con sus datos; los siguientes se renumeran.</li>
+    <li>En el Excel cada sitio es una fila, con su propio suministro y vencimiento.</li>
+  </ul>
+</section>
+
+<!-- ===================== 4. GUARDAR Y PDF ===================== -->
+<section>
   <h2><span class="num">4</span>Guardar y exportar el PDF</h2>
   <ol class="pasos">
     <li>Tocá <span class="boton primario">Guardar solicitud</span>. Si falta algún dato obligatorio, el formulario te lleva al campo.</li>
@@ -243,7 +256,7 @@
 </section>
 
 <!-- ===================== 5. EDITAR ===================== -->
-<section>
+<section class="seguida">
   <h2><span class="num">5</span>Editar una solicitud</h2>
   <p>Sirve para <b>completar datos que llegan después</b> (<b>Persona N°</b> y <b>Suministro N°</b>) o para <b>corregir errores</b> de carga.</p>
   <ol class="pasos">
@@ -300,8 +313,8 @@
     <tr><th>Hoja</th><th>Qué muestra</th></tr>
     <tr><td><b>Estado vigente</b></td><td>Una fila por suministro con su último movimiento, ordenada por vencimiento. <b>Estado</b> en verde (Vigente) o rojo (Vencido). <b>Días para vencer</b> en amarillo si faltan 60 días o menos.</td></tr>
     <tr><td><b>Personas</b></td><td>Datos de cada N° de Persona (de su última solicitud) y cuántos suministros y solicitudes tiene.</td></tr>
-    <tr><td><b>Historial solicitudes</b></td><td>Todas las solicitudes con todos sus datos: altas, renovaciones, up grades y down grades. Se puede filtrar por persona o suministro.</td></tr>
-    <tr><td><b>Sin suministro</b></td><td><b>Pendientes</b>: solicitudes sin N° de Suministro. Se completan como en la sección 5.</td></tr>
+    <tr><td><b>Historial solicitudes</b></td><td>Todas las solicitudes con todos sus datos (una fila por sitio de instalación): altas, renovaciones, up grades y down grades. Se puede filtrar por persona o suministro.</td></tr>
+    <tr><td><b>Sin suministro</b></td><td><b>Pendientes</b>: sitios de instalación sin N° de Suministro. Se completan como en la sección 5.</td></tr>
     <tr><td><b>Inicio</b></td><td>Configuración e instrucciones. <b>No cambies las celdas amarillas</b>: la carpeta está escrita para que funcione en la PC de cualquiera del equipo.</td></tr>
   </table>
   <div class="importante"><b>No escribas en las hojas de datos</b>

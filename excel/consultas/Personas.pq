@@ -7,7 +7,7 @@ let
     Agrupado = Table.Group(ConPersona, {"persona_n"}, {
         {"Ultima", each Table.Last(Table.Sort(_, {{"guardado", Order.Ascending}})), type record},
         {"cantidad_suministros", each List.Count(List.Distinct(List.RemoveNulls([suministro_n]))), Int64.Type},
-        {"cantidad_solicitudes", each Table.RowCount(_), Int64.Type}
+        {"cantidad_solicitudes", each List.Count(List.Distinct([id_solicitud])), Int64.Type}   // una solicitud puede tener varios sitios (filas)
     }),
 
     Campos = {

@@ -11,6 +11,7 @@ Se abre con Edge o Chrome. Cada solicitud se guarda como un archivo `.json` en l
 - Importes (precio del Mb, instalación) siempre con centavos (`1` → `1,00`); la moneda predeterminada del abono es u$s. Con 0 cuotas o importe 0, el cargo por única vez queda en 0,00. La sección 3.3 se completa sola con 3.1 y 3.2.
 - Razón social y domicilios se guardan en mayúsculas.
 - **Condiciones comerciales**: texto estándar según la moneda (el Cargo de Habilitación solo en Nuevo Cliente / Nuevo Producto; con 2 o 3 cuotas se agrega la condición de pago con seña del 30%); se puede editar para casos particulares (se guarda en `datos.condiciones_comerciales`, `null` = estándar; en el Excel figura como Estándar/Particulares). "Restaurar texto estándar" lo vuelve al original.
+- **Varios sitios de instalación**: el botón "+ Agregar sitio de instalación" (en 3.1 y al final de la sección 6) suma hasta 20 sitios por solicitud (el primero + 19). Cada sitio tiene su N° de Suministro, su fila en 3.1 (descripción e importe de instalación), su fila en 3.2 (Mbps y precio del Mb, que viene del general y se puede cambiar) y su dirección (o extremos A/B en Transporte de Datos), equipamiento e IPs. Las cuotas y los meses son comunes. La suma de los Mbps de los sitios tiene que ser igual al Ancho de Banda Contratado. Los totales de 3.1, 3.2 y 3.3 suman todos los sitios.
 - **Abrir solicitud…**: carga un `.json` guardado (por ejemplo, para completar el N° de Suministro).
 - **Realizar renovación**: con una solicitud abierta, crea una nueva (Renovación, Up Grade o Down Grade) con los mismos datos, la fecha de hoy y la instalación en 0, vinculada a la solicitud original.
 
@@ -22,8 +23,8 @@ Lee con Power Query todos los `.json` de la carpeta y arma estas hojas:
 |---|---|
 | Estado vigente | Un renglón por suministro con su último movimiento y su vencimiento |
 | Personas | Datos de cada N° de Persona y cantidad de suministros |
-| Historial solicitudes | Todas las solicitudes de cada suministro |
-| Sin suministro | Solicitudes a las que falta cargar el N° de Suministro |
+| Historial solicitudes | Todas las solicitudes de cada suministro (una fila por sitio de instalación, con los totales de la solicitud en columnas aparte) |
+| Sin suministro | Sitios de instalación a los que falta cargar el N° de Suministro |
 
 Guía de uso para el equipo (instalación, carga, edición, renovaciones y base): `docs/Guía de uso - Solicitudes de Servicio.pdf`. Se genera desde `docs/guia/guia.html` imprimiendo a PDF con Edge.
 

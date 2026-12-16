@@ -15,7 +15,7 @@ let
         "ancho_banda", "techo_mbps", "moneda_abono", "abono_mensual",
         "cuotas_cargo_unico", "cuota_cargo_unico_usd",
         "vigencia_desde", "vencimiento", "estado_vigencia", "dias_para_vencer",
-        "localidad_instalacion", "responsable_cuenta", "id_solicitud"
+        "direccion_instalacion", "localidad_instalacion", "responsable_cuenta", "id_solicitud", "sitio_n"
     },
     Expandido = Table.ExpandRecordColumn(Agrupado, "Ultima", Campos),
 

@@ -68,7 +68,7 @@ function Set-FormatoHoja($xl, $ws, $lo, $fmt) {
         $celdas = $ws.Columns.Item($i)
         if ($n -in @('Fecha contrato', 'Vigencia desde', 'Vencimiento')) { $celdas.NumberFormatLocal = $fmt.Fecha; $anchosMinimos[$i] = 12 }
         elseif ($n -eq 'Guardado') { $celdas.NumberFormatLocal = $fmt.FechaHora; $anchosMinimos[$i] = 17 }
-        elseif ($n -match 'Abono mensual|Total abonos|Instalación \(u\$s\)|Cuota instalación|Valor total|Precio Mb|Importe') { $celdas.NumberFormatLocal = $fmt.Moneda; $anchosMinimos[$i] = 14 }
+        elseif ($n -match 'Abono mensual|Total abonos|Instalación \(u\$s\)|Instalación total|Cuota instalación|Valor total|Precio Mb|Importe') { $celdas.NumberFormatLocal = $fmt.Moneda; $anchosMinimos[$i] = 14 }
         elseif ($n -match 'Ancho de banda|Techo') { $celdas.NumberFormatLocal = $fmt.Entero }
 
         # Ancho para columnas de texto (el libro se arma vacío, así que no se puede ajustar al contenido)

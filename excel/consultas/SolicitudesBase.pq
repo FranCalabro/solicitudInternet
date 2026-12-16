@@ -5,7 +5,9 @@
 //      sola en C:\Users\<usuario>\, así el mismo libro funciona en la PC de cualquiera del equipo.
 //   B) un sitio de SharePoint (celdas SitioSharePoint + CarpetaSharePoint), si la carpeta está vacía.
 //      Necesita Excel 2019/365 (en Excel 2016 falla el inicio de sesión con cuenta de organización).
-// Una fila por solicitud, con los datos del formulario y los valores calculados.
+// Una fila por SITIO de instalación de cada solicitud (las solicitudes anteriores a la v3 tienen un solo sitio),
+// con los datos generales del formulario, los del sitio y los valores calculados.
+// Columnas *_total / *_contrato / valor_total_contrato_usd: totales de la solicitud (no sumar entre sitios).
 let
     // Valor de una celda con nombre de la hoja Inicio ("" si está vacía o no existe)
     Celda = (nombre as text) as text =>
@@ -20,16 +22,16 @@ let
     // Columnas que siempre existen, aunque la carpeta esté vacía o un archivo no las tenga
     ColumnasBase = {
         "id_solicitud", "solicitud_origen", "guardado",
-        "persona_n", "suministro_n", "relev_tecnico", "instalacion", "razon_social", "cuit",
-        "tipo_servicio", "tipo_solicitud", "plan_dinamico", "ancho_banda", "techo_mbps",
+        "persona_n", "suministro_n", "sitio_n", "cantidad_sitios", "relev_tecnico", "instalacion", "razon_social", "cuit",
+        "tipo_servicio", "tipo_solicitud", "plan_dinamico", "ancho_banda", "ancho_banda_total", "techo_mbps",
         "fecha_contrato", "vigencia_desde", "vencimiento", "plazo_meses",
-        "moneda_abono", "precio_mb", "abono_mensual", "abonos_total",
-        "cargos_unica_vez_usd", "cuotas_cargo_unico", "cuota_cargo_unico_usd", "valor_total_contrato_usd",
+        "moneda_abono", "precio_mb", "abono_mensual", "abonos_total", "abono_mensual_total", "abonos_total_contrato",
+        "cargos_unica_vez_usd", "cuotas_cargo_unico", "cuota_cargo_unico_usd", "cargos_unica_vez_total_usd", "valor_total_contrato_usd",
         "responsable_cuenta", "delegacion", "clasificacion_cliente",
         "iva", "domicilio", "localidad", "provincia", "codigo_postal", "telefonos",
         "correo_domicilio", "contacto_domicilio", "correo_tecnico", "contacto_tecnico",
         "correo_comercial", "contacto_comercial",
-        "direccion_instalacion", "localidad_instalacion", "provincia_instalacion",
+        "domicilio_instalacion", "detalle_domicilio", "direccion_instalacion", "localidad_instalacion", "provincia_instalacion",
         "extremo_a_lugar", "extremo_a_localidad", "extremo_b_lugar", "extremo_b_localidad",
         "desc_21", "desc_22", "condiciones_comerciales", "archivo"
     },
@@ -88,36 +90,59 @@ let
     ConRegistro = Table.AddColumn(SoloJson, "Registro", each try Json.Document([Content], 65001) otherwise null),
     Validos = Table.SelectRows(ConRegistro, each [Registro] is record and Record.FieldOrDefault([Registro], "tipo_registro", "") = "solicitud_servicio"),
 
-    Filas = Table.AddColumn(Validos, "Fila", each
+    ComoLista = (valor) => if valor is list then List.Transform(valor, ComoRegistro) else {},
+
+    // Cada archivo da una fila por sitio: datos generales + datos del sitio + cálculos del sitio
+    Filas = Table.AddColumn(Validos, "Filas", each
         let
-            reg = [Registro]
-        in
-            Record.Combine({
+            reg = [Registro],
+            datos = ComoRegistro(Record.FieldOrDefault(reg, "datos", null)),
+            calc = ComoRegistro(Record.FieldOrDefault(reg, "calculado", null)),
+            sitiosDatos = ComoLista(Record.FieldOrDefault(datos, "sitios", null)),
+            sitiosCalc = ComoLista(Record.FieldOrDefault(calc, "sitios", null)),
+            cantidad = List.Max({1, List.Count(sitiosDatos)}),
+            generales = Record.Combine({
                 [
                     id_solicitud = Record.FieldOrDefault(reg, "id_solicitud", null),
                     solicitud_origen = Record.FieldOrDefault(reg, "solicitud_origen", null),
                     guardado = Record.FieldOrDefault(reg, "guardado", null),
                     archivo = [Name]
                 ],
-                ComoRegistro(Record.FieldOrDefault(reg, "datos", null)),
-                ComoRegistro(Record.FieldOrDefault(reg, "calculado", null))
+                Record.RemoveFields(datos, {"sitios"}, MissingField.Ignore),
+                Record.RemoveFields(calc, {"sitios"}, MissingField.Ignore),
+                // Totales de la solicitud (en cada fila, las columnas sin "_total" son las del sitio)
+                [
+                    cantidad_sitios = cantidad,
+                    ancho_banda_total = Record.FieldOrDefault(datos, "ancho_banda", null),
+                    abono_mensual_total = Record.FieldOrDefault(calc, "abono_mensual", null),
+                    abonos_total_contrato = Record.FieldOrDefault(calc, "abonos_total", null),
+                    cargos_unica_vez_total_usd = Record.FieldOrDefault(calc, "cargos_unica_vez_usd", null)
+                ]
             })
+        in
+            List.Transform({0 .. cantidad - 1}, (i) => Record.Combine({
+                generales,
+                [sitio_n = i + 1],
+                if i < List.Count(sitiosDatos) then sitiosDatos{i} else [],
+                if i < List.Count(sitiosCalc) then sitiosCalc{i} else []
+            }))
     ),
-    ListaFilas = Filas[Fila],
+    ListaFilas = List.Combine(Filas[Filas]),
     Columnas = List.RemoveItems(List.Distinct(ColumnasBase & List.Combine(List.Transform(ListaFilas, Record.FieldNames))), ColumnasOcultas),
     Tabla = ATabla(ListaFilas, Columnas),
 
     // Si el mismo N° de solicitud está en más de un archivo (ej. una copia descargada dos veces),
     // se queda la versión guardada más recientemente
-    Agrupado = Table.Group(Tabla, {"id_solicitud"}, {{"Ultima", each Table.Max(_, "guardado"), type record}}),
+    Agrupado = Table.Group(Tabla, {"id_solicitud", "sitio_n"}, {{"Ultima", each Table.Max(_, "guardado"), type record}}),
     SinDuplicados = ATabla(Agrupado[Ultima], Columnas),
 
     ConTipos = Table.TransformColumnTypes(SinDuplicados, {
         {"id_solicitud", type text}, {"solicitud_origen", type text},
-        {"persona_n", type text}, {"suministro_n", type text}, {"relev_tecnico", type text}, {"instalacion", type text},
+        {"persona_n", type text}, {"suministro_n", type text}, {"sitio_n", Int64.Type}, {"cantidad_sitios", Int64.Type}, {"ancho_banda_total", Int64.Type}, {"relev_tecnico", type text}, {"instalacion", type text},
         {"ancho_banda", Int64.Type}, {"techo_mbps", Int64.Type}, {"plazo_meses", Int64.Type}, {"cuotas_cargo_unico", Int64.Type},
         {"precio_mb", type number}, {"abono_mensual", type number}, {"abonos_total", type number},
         {"cargos_unica_vez_usd", type number}, {"cuota_cargo_unico_usd", type number}, {"valor_total_contrato_usd", type number},
+        {"abono_mensual_total", type number}, {"abonos_total_contrato", type number}, {"cargos_unica_vez_total_usd", type number},
         {"fecha_contrato", type date}, {"vigencia_desde", type date}, {"vencimiento", type date}
     }, "en-US"),
 
@@ -135,7 +160,7 @@ let
 
     Ordenada = Table.ReorderColumns(ConDias, List.Distinct(ColumnasPrincipales & Table.ColumnNames(ConDias))),
     Resultado = Table.Sort(Ordenada, {
-        {"persona_n", Order.Ascending}, {"suministro_n", Order.Ascending},
+        {"persona_n", Order.Ascending}, {"suministro_n", Order.Ascending}, {"sitio_n", Order.Ascending},
         {"fecha_contrato", Order.Ascending}, {"guardado", Order.Ascending}
     })
 in

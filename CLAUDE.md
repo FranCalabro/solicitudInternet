@@ -15,7 +15,7 @@ Objetivo a futuro: comparar contra facturación ("neto"). El usuario escribe en 
 | `docs/guia/guia.html` + `cap_*.png` | Guía de uso; el PDF (`docs/Guía de uso - Solicitudes de Servicio.pdf`, 10 páginas) se imprime desde acá con Edge. |
 | `README.md` | Documentación de uso. |
 
-## Formulario: comportamiento clave (versión de formato JSON = 2)
+## Formulario: comportamiento clave (versión de formato JSON = 3)
 
 - JSON: `{tipo_registro:'solicitud_servicio', version_formato, id_solicitud 'SOL-AAAAMMDD-HHMMSS-XXX', solicitud_origen, guardado (UTC ISO), datos, calculado}`.
 - Nombre de archivo: `Solicitud de Servicio <servicio> - <tipo solicitud> - <RAZÓN SOCIAL> - <Mbps> Mbps - <Mes Año>`.
@@ -30,12 +30,21 @@ Objetivo a futuro: comparar contra facturación ("neto"). El usuario escribe en 
   - **Cargo de Habilitación**: solo en Nuevo Cliente / Nuevo Producto;
   - **Condición de pago**: 3 cuotas = seña 30% + saldo 70% en 2 cuotas con los dos primeros abonos; 2 cuotas = seña 30% + saldo 70% en 1 cuota con el primer abono.
   - Si se edita a mano queda `dataset.manual`, ya no se regenera y se guarda sanitizado en `datos.condiciones_comerciales` (`null` = estándar). "Restaurar texto estándar" lo vuelve atrás.
-- Descripciones 3.1/3.2 automáticas según servicio + tipo (`generarDescripciones`).
+- Descripciones 3.1/3.2 automáticas según servicio + tipo (`generarDescripciones(n)`, por sitio).
+- **Varios sitios** (v3, `MAX_SITIOS = 20` = el primero + 19; botón "+ Agregar sitio de instalación" en 3.1 y al final de la sección 6):
+  - Sitio 1 = los campos estáticos de siempre (ids/names viejos). Los sitios extra se generan por JS (`htmlSuministroSitio`, `htmlFila21`, `htmlFila22`) o se clonan (`clonarBloqueSitio`, bloque de la sección 6) sin id/name.
+  - Cada parte está dentro de un contenedor `[data-sitio="n"]` y cada campo lleva `data-campo` (lista en `CAMPOS_SITIO`). Acceso: `campoSitio(n, campo)`, `valorSitio`, `ponerValorSitio`, `cantidadSitios()`.
+  - `#formularioEpec.multisitio` muestra `.solo-multisitio` (Mbps/precio por sitio, filas de totales) y `.etiqueta-sitio-inline`.
+  - Por sitio: suministro, desc/imp 3.1, Mbps y precio del Mb (sigue al general salvo que se edite: `dataset.manual`), desc 3.2, dirección/localidad/provincia o extremos A/B, coordenadas, equipamiento, IPs. Comunes: cuotas, meses, techo, plan, moneda.
+  - `validarSumaMbps()`: la suma de Mbps de los sitios tiene que ser igual a `#ancho_banda` (setCustomValidity).
+  - JSON: el sitio 1 también queda en los campos planos (compatibilidad). `datos.sitios[]` = datos por sitio; `calculado.sitios[]` = `{sitio_n, cargos_unica_vez_usd, cuota_cargo_unico_usd, abono_mensual, abonos_total}`; `calculado.cantidad_sitios`. Los campos de `calculado` sin sufijo son los totales de la solicitud. Un JSON v2 se abre como un solo sitio.
+  - `cargarRegistro` crea primero los sitios extra y después carga los valores.
 
 ## Excel
 
 - Lee la carpeta sincronizada con ruta **relativa** a `C:\Users\<usuario>` (celda `RutaCarpeta`, Inicio!B4), así funciona en cualquier PC. La opción SharePoint (B5/B6) **no funciona en Excel 2016** (error AADSTS50011).
 - Solo se actualiza desde Excel de escritorio (no web).
+- `SolicitudesBase` arma **una fila por sitio** (`Record.Combine` de generales + `sitio_n` + `datos.sitios{i}` + `calculado.sitios{i}`), deduplica por (`id_solicitud`, `sitio_n`) y agrega los totales de la solicitud en columnas aparte (`cantidad_sitios`, `ancho_banda_total`, `abono_mensual_total`, `abonos_total_contrato`, `cargos_unica_vez_total_usd`; `valor_total_contrato_usd` es de la solicitud). Estado vigente / Historial / Sin suministro trabajan por sitio; Personas cuenta solicitudes distintas.
 - `SolicitudesBase` oculta las columnas auxiliares (`tel_caracteristica`, `*_car`, `*_num`, `cuenta_n`, `contrato_n`) y muestra `condiciones_comerciales` como Estándar/Particulares.
 - Regenerar la plantilla: `powershell -ExecutionPolicy Bypass -File excel\crear_base.ps1`.
 - Versión para Teams: `-RutaPrueba '<ruta relativa SOLICITUDES>' -SitioFinal 'https://epeccba.sharepoint.com/sites/TELECOMUNICACIONES' -CarpetaFinal 'SOLICITUDES' -Salida <temp>`, y después copiar.
@@ -57,7 +66,8 @@ contiene `formulario.html`, `logo.png`, `Base_Solicitudes.xlsx`, la guía en PDF
   - `--screenshot` / `--print-to-pdf --no-pdf-header-footer` para ver cómo se ve.
 - Usar `Start-Process ... -RedirectStandardOutput` y una carpeta en `%TEMP%`.
 - En el HTML de prueba, sobrescribir `confirm`/`alert`.
-- Contar las páginas del PDF con la regex `/Type\s*/Page[^s]`.
+- Contar las páginas del PDF con la regex `/Type\s*/Page[^s]`. Para ver las páginas: renderizarlas a PNG con WinRT `Windows.Data.Pdf.PdfDocument` desde PowerShell (no hay pdftoppm).
+- Guía: si pasa de 10 páginas, revisar los cortes (`section` = página nueva, `section.seguida` = a continuación) y el ancho de `cap_facturacion_recorte.png`.
 - No hay Python instalado.
 
 ## Convenciones
