@@ -9,7 +9,7 @@ Objetivo a futuro: comparar contra facturación ("neto"). El usuario escribe en 
 
 | Archivo | Qué es |
 |---|---|
-| `formulario.html` | Formulario autocontenido (HTML+CSS+JS). Se abre con Edge desde la carpeta sincronizada. Usa `logo.png`. |
+| `formulario.html` | Formulario autocontenido (HTML+CSS+JS). Se abre con Edge desde la carpeta sincronizada. Usa `logo_epecnet.png` (arriba a la izquierda) y `logo.png` (EPEC, a la derecha). |
 | `excel/consultas/*.pq` | Consultas M: `SolicitudesBase` (lee los .json), `fnNombresVisibles` (nombres de columnas), `EstadoVigente`, `Personas`, `Historial`, `SinSuministro`. |
 | `excel/crear_base.ps1` | Arma `Base_Solicitudes.xlsx` por COM a partir de los .pq. Debe quedar en UTF-8 **con BOM**. |
 | `docs/guia/guia.html` + `cap_*.png` | Guía de uso; el PDF (`docs/Guía de uso - Solicitudes de Servicio.pdf`, 10 páginas) se imprime desde acá con Edge. |
@@ -60,7 +60,7 @@ Objetivo a futuro: comparar contra facturación ("neto"). El usuario escribe en 
 ## Despliegue (carpeta de Teams sincronizada)
 
 `C:\Users\<usuario>\Empresa Provincial de Energia de la Provincia de Cordoba - EPEC-\TELECOMUNICACIONES - Servicios Telecomunicaciones\`
-contiene `formulario.html`, `logo.png`, `Base_Solicitudes.xlsx`, la guía en PDF y `SOLICITUDES\` (los .json y .pdf reales).
+contiene `formulario.html`, `logo.png`, `logo_epecnet.png`, `Base_Solicitudes.xlsx`, la guía en PDF y `SOLICITUDES\` (los .json y .pdf reales).
 
 - **Antes de sobrescribir**, comparar el hash del archivo de Teams con la última versión commiteada. Si alguien lo cambió, preguntar.
 - No tocar `SOLICITUDES\` salvo los archivos de prueba propios.

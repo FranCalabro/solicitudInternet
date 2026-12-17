@@ -10,8 +10,9 @@
     .contenedor { max-width: 900px; margin: 0 auto; background: white; padding: 30px; border-radius: 8px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); position: relative;}
     
     /* LOGO PARA PANTALLA */
-    .logo-encabezado { text-align: right; margin-bottom: -40px; position: relative; z-index: 10; }
+    .logo-encabezado { display: flex; justify-content: space-between; align-items: center; margin-bottom: -40px; position: relative; z-index: 10; }
     .logo-encabezado img { max-height: 55px; }
+    .logo-encabezado .logo-epecnet { max-height: 42px; }
 
     /* CAMBIO DE COLOR: Verde oscuro corporativo (#0f5132) */
     h2 { text-align: center; color: #1a1a1a; margin-bottom: 30px; border-bottom: 2px solid #0f5132; padding-bottom: 10px; padding-top: 15px;}
@@ -156,8 +157,9 @@
       .no-imprimir { display: none !important; }
 
       /* Logo en cada hoja, sin tapar contenido */
-      .logo-encabezado { position: fixed; top: 10mm; right: 12mm; margin: 0; }
+      .logo-encabezado { position: fixed; top: 10mm; left: 12mm; right: 12mm; margin: 0; }
       .logo-encabezado img { max-height: 40px; }
+      .logo-encabezado .logo-epecnet { max-height: 32px; }
       .tabla-impresion { table-layout: fixed; }
       .tabla-impresion > thead { display: table-header-group; }
       .tabla-impresion > tfoot { display: table-footer-group; }
@@ -225,9 +227,10 @@
 
 <div class="contenedor">
   
-  <!-- LOGO (Reemplaza el 'src' con tu archivo, ej: src="logo.png") -->
+  <!-- LOGOS: epecnet a la izquierda, EPEC a la derecha (en el PDF se repiten en cada hoja) -->
   <div class="logo-encabezado">
-    <img src="logo.png" alt="Logo Empresa">
+    <img class="logo-epecnet" src="logo_epecnet.png" alt="epecnet">
+    <img src="logo.png" alt="EPEC">
   </div>
 
   <table class="tabla-impresion">
