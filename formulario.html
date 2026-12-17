@@ -175,6 +175,8 @@
       .titulo-seccion { margin: 10px 0 8px 0; font-size: 12px; }
       .fila, .fila-4-iguales { gap: 10px; margin-bottom: 8px; }
       .fila-3, .fila-4 { column-gap: 10px; margin-bottom: 8px; }
+      .fila-sitios { gap: 8px 10px; margin-bottom: 8px; }
+      .aclaracion-moneda { font-size: 10px !important; }   /* que la etiqueta entre en un renglón */
       .multisitio #totales_21 { gap: 10px; }
       label { font-size: 12px; margin-bottom: 3px; }
       input[type="text"], input[type="date"], input[type="number"], input[type="email"], select, textarea { padding: 5px 8px; font-size: 12px; }
@@ -185,23 +187,32 @@
       .email-boxes-container { flex-wrap: nowrap; margin-top: 4px; }
       .email-box { flex: 1 1 0; min-width: 0; max-width: 18px; box-sizing: border-box; height: 19px; font-size: 11px; }   /* se achican para no pasarse del ancho de la hoja */
       #formularioEpec { zoom: 0.86; }   /* para que entre en menos hojas */
-      .correo-contacto { margin-bottom: 10px; }
-      .tel-contacto { margin-top: 4px; }
+      .grupo { margin-top: 8px !important; }
+      .grupo-clasificacion { margin-bottom: 10px !important; }
+      .titulo-correos { margin-bottom: 6px !important; }
+      .correo-contacto { margin-bottom: 8px !important; }
+      .correo-contacto:last-child { margin-bottom: 0 !important; }
+      .tel-contacto { display: flex; align-items: center; gap: 8px; max-width: none; margin-top: 5px; }   /* etiqueta y teléfono en un renglón */
+      .tel-contacto label { margin: 0; }
+      .tel-contacto .telefono { width: 260px; }
       #condiciones_comerciales { box-shadow: none !important; }
-      .bloque-sitio { break-inside: avoid; }
       .aviso-mbps { font-size: 12px; padding: 4px 0; }
       .pie-pagina { margin-top: 12px !important; padding-top: 8px !important; font-size: 12px !important; }
       .banda-sitio { margin-top: 4px; gap: 6px; }
       .tabla-firmas { margin-top: 5px; }
       .tabla-firmas td { height: 75px; }
-      .firmas-container { margin-top: 15px; padding-top: 15px; }
-      .bloque-firma { margin-top: 20px; }
+      .firmas-container { margin-top: 10px; padding-top: 10px; }
+      .lugar-fecha { margin-bottom: 12px !important; font-size: 14px !important; }
+      .bloque-firma { margin-top: 12px; }
       .linea-firma { margin-top: 50px; }
+      .linea-firma ~ div { margin-top: 14px !important; }
 
-      /* Cortes de página: no partir secciones, filas ni recuadros */
-      fieldset { break-inside: avoid; }
-      .fila, .fila-3, .fila-4, .fila-4-iguales, .observaciones, .tabla-firmas, .radio-group, .email-boxes-container { break-inside: avoid; }
-      legend, .titulo-seccion { break-after: avoid; }
+      /* Cortes de página: las secciones siguen en la hoja siguiente, para no dejar espacios en blanco grandes.
+         Se corta solo entre renglones (nunca un campo, un correo, un ítem de las condiciones ni las firmas),
+         un título no queda solo al pie, y el recuadro de la sección se cierra en cada hoja (box-decoration-break). */
+      fieldset, .observaciones { -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+      .fila, .fila-3, .fila-4, .fila-4-iguales, .fila-sitios > div, .grupo:not(.grupo-correos), .grupo-clasificacion, .correo-contacto, .observaciones li, .tabla-firmas, .radio-group, .email-boxes-container, .pie-pagina { break-inside: avoid; }
+      legend, .titulo-seccion, .titulo-sitio, .titulo-correos, .observaciones h4 { break-after: avoid; }
 
       /* Quitar elementos que solo sirven en pantalla */
       select { -webkit-appearance: none; appearance: none; }
@@ -306,7 +317,7 @@
           </div>
         </div>
         <div>
-          <label>Moneda del abono * <span style="font-weight: normal; color: #666; font-size: 12px;">(la instalación siempre es en u$s)</span></label>
+          <label>Moneda del abono * <span class="aclaracion-moneda" style="font-weight: normal; color: #666; font-size: 12px;">(<span class="no-imprimir">la </span>instalación siempre <span class="no-imprimir">es </span>en u$s)</span></label>
           <select id="moneda_mb" name="moneda_mb" required onchange="actualizarSimboloMoneda()">
             <option value="Dolares" selected>Dólares (u$s)</option>
             <option value="Pesos">Pesos ($)</option>
@@ -321,7 +332,7 @@
         </div>
       </div>
 
-      <div style="margin-top: 20px;">
+      <div class="grupo" style="margin-top: 20px;">
         <label>Tipo de Servicio *</label>
         <div class="radio-group">
           <label><input type="radio" name="tipo_servicio" value="Internet Dedicado" required> Internet Dedicado</label>
@@ -331,7 +342,7 @@
       </div>
 
       <!-- Solo Internet Dedicado (cualquier tipo de solicitud). El techo se pide si admite 95% Percentil -->
-      <div id="caja_percentil" class="fila" style="display: none; margin-top: 20px; margin-bottom: 0;">
+      <div id="caja_percentil" class="fila grupo" style="display: none; margin-top: 20px; margin-bottom: 0;">
         <div>
           <label>¿Admite 95% Percentil? *</label>
           <div class="radio-group">
@@ -349,7 +360,7 @@
       </div>
 
       <!-- Solo Internet Dinámico -->
-      <div id="caja_plan_dinamico" style="display: none; margin-top: 15px;">
+      <div id="caja_plan_dinamico" class="grupo" style="display: none; margin-top: 15px;">
         <label>Plan de Internet Dinámico *</label>
         <select id="plan_dinamico" name="plan_dinamico" style="width: 150px;">
           <option value="">Elegir...</option>
@@ -360,7 +371,7 @@
         </select>
       </div>
 
-      <div style="margin-top: 20px;">
+      <div class="grupo" style="margin-top: 20px;">
         <label>Tipo de Solicitud *</label>
         <div class="radio-group" style="flex-wrap: wrap;">
           <label><input type="radio" name="tipo_solicitud" value="Nuevo Cliente" required> Nuevo Cliente</label>
@@ -386,7 +397,7 @@
       <!-- Suministros de los sitios agregados (uno por sitio) -->
       <div id="suministros_extra" class="fila-sitios"></div>
 
-      <div style="margin-bottom: 25px;">
+      <div class="grupo-clasificacion" style="margin-bottom: 25px;">
         <label>Clasificación Cliente *</label>
         <div class="radio-group">
           <label><input type="radio" name="clasificacion_cliente" value="Corporativo" required> Corporativo</label>
@@ -454,8 +465,8 @@
       </div>
 
       <!-- SECCIÓN DE 3 CORREOS ELECTRÓNICOS -->
-      <div style="margin-top: 20px;">
-        <h4 style="margin: 0 0 15px 0; font-size: 14px; font-weight: 600; color: #333;">
+      <div class="grupo grupo-correos" style="margin-top: 20px;">
+        <h4 class="titulo-correos" style="margin: 0 0 15px 0; font-size: 14px; font-weight: 600; color: #333;">
           Correos Electrónicos * 
           <span style="font-weight: normal; color: #666; font-size: 12px;">(Se adaptarán a formato casilleros al imprimir)</span>
         </h4>
@@ -847,7 +858,7 @@
     <!-- ZONA FINAL DE FIRMAS DEL CONTRATO          -->
     <!-- ========================================== -->
     <div class="firmas-container">
-      <div style="font-weight: bold; font-size: 16px; margin-bottom: 30px;">
+      <div class="lugar-fecha" style="font-weight: bold; font-size: 16px; margin-bottom: 30px;">
         Córdoba, <span id="texto_fecha_actual" style="text-decoration: underline;"></span>
       </div>
 
