@@ -201,6 +201,7 @@
       input::-webkit-outer-spin-button { display: none; -webkit-appearance: none; }
       textarea { resize: none; field-sizing: content; height: auto !important; min-height: 0; }   /* alto según el texto */
       ::placeholder { color: transparent; }
+      select:has(option[value=""]:checked) { color: transparent; }   /* combo sin elegir: en blanco, sin "Seleccionar..." */
     }
   </style>
 </head>
