@@ -18,7 +18,7 @@ Objetivo a futuro: comparar contra facturación ("neto"). El usuario escribe en 
 ## Formulario: comportamiento clave (versión de formato JSON = 3)
 
 - JSON: `{tipo_registro:'solicitud_servicio', version_formato, id_solicitud 'SOL-AAAAMMDD-HHMMSS-XXX', solicitud_origen, guardado (UTC ISO), datos, calculado}`.
-- Nombre de archivo: `Solicitud de Servicio <servicio> - <tipo solicitud> - <RAZÓN SOCIAL> - <Mbps> Mbps - <Mes Año>`.
+- Nombre de archivo: `<servicio> - <tipo solicitud> - <RAZÓN SOCIAL> - <Mbps> Mbps - <Mes Año>`, máximo `MAX_NOMBRE` = 95 caracteres (se recorta la razón social). **No alargarlo**: la carpeta de Teams ya ocupa ~145 caracteres, Edge suma `.crswap` al guardar y Windows corta en 259 (daba NotFoundError y dejaba un .json de 0 bytes). Por eso se sacó el prefijo "Solicitud de Servicio".
 - Guardar/abrir con File System Access API (`id:'solicitudes'`), con descarga como alternativa. PDF = `window.print()` con `document.title` = nombre.
 - **Realizar renovación**: copia la solicitud abierta en una nueva (`solicitud_origen` = la original), con fecha de hoy, tipo sin elegir e instalación 0,00.
 - Opcionales: Relev. Técnico, Instalación, Persona N°, Suministro N°, Domicilio (`domicilio_instalacion`) y Equipamiento U.M. de la sección 6, coordenadas, teléfonos de contacto de los 3 emails (`contacto_domicilio/tecnico/comercial`, mismo formato que el teléfono: característica + número = 10 dígitos). Cuenta N° y Contrato N° **se eliminaron**.

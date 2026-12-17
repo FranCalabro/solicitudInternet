@@ -27,6 +27,7 @@
   h2 .num { display: inline-block; background: var(--verde); color: #fff; border-radius: 4px; padding: 0 8px; margin-right: 8px; }
   h3 { font-size: 12pt; color: #1a1a1a; margin: 16px 0 6px 0; break-after: avoid; }
   section { break-before: page; }
+  table.compacta td { padding-top: 3px; padding-bottom: 3px; }
   section.seguida { break-before: auto; margin-top: 22px; }
   p { margin: 0 0 8px 0; }
   ul, ol { margin: 0 0 8px 0; padding-left: 22px; }
@@ -245,8 +246,8 @@
     <li>Tocá <span class="boton primario">Guardar solicitud</span>. Si falta algún dato obligatorio, el formulario te lleva al campo.</li>
     <li>Se abre el cuadro para guardar. <b>La primera vez</b>, buscá la carpeta <code>SOLICITUDES</code> dentro de <b>TELECOMUNICACIONES - Servicios Telecomunicaciones</b>. Después Edge la recuerda.</li>
     <li><b>No cambies el nombre sugerido</b> y tocá <b>Guardar</b>. El nombre sigue este formato:
-      <div class="arbol" style="white-space: normal;">Solicitud de Servicio <b>Internet Dedicado</b> - <b>Nuevo Cliente</b> - <b>COOPERATIVA DE EJEMPLO LTDA</b> - <b>300</b> Mbps - <b>Diciembre 2026</b>.json</div>
-      (servicio – tipo de solicitud – razón social – Mbps – mes y año de la fecha de contrato)</li>
+      <div class="arbol" style="white-space: normal;"><b>Internet Dedicado</b> - <b>Nuevo Cliente</b> - <b>COOPERATIVA DE EJEMPLO LTDA</b> - <b>300</b> Mbps - <b>Diciembre 2026</b>.json</div>
+      (servicio – tipo de solicitud – razón social – Mbps – mes y año de la fecha de contrato). Si la razón social es muy larga, se recorta.</li>
     <li>El formulario pregunta <i>"¿Exportar también en PDF?"</i>. Tocá <b>Aceptar</b>.</li>
     <li>En el cuadro de impresión elegí <b>Destino: Guardar como PDF</b>. Revisá que en <b>Más configuraciones</b> esté destildado <b>Encabezados y pies de página</b>.</li>
     <li>Tocá <b>Guardar</b> y guardalo en la misma carpeta <code>SOLICITUDES</code>. El nombre ya viene igual al del .json.</li>
@@ -338,11 +339,12 @@
 <!-- ===================== 9. PROBLEMAS ===================== -->
 <section class="seguida">
   <h2><span class="num">9</span>Problemas frecuentes</h2>
-  <table>
+  <table class="compacta">
     <tr><th style="width: 36%;">Problema</th><th>Solución</th></tr>
     <tr><td class="ancho">El formulario no muestra el logo o no guarda bien</td><td>Lo abriste desde Teams, el navegador o una copia descargada. Abrilo desde la carpeta sincronizada, con Edge o Chrome (sección 2.2).</td></tr>
     <tr><td class="ancho">Al guardar, el archivo va a Descargas</td><td>Estás usando un navegador que no permite elegir carpeta (por ejemplo Firefox). Usá Edge o Chrome. Si ya pasó, mové el archivo a <code>SOLICITUDES</code>.</td></tr>
     <tr><td class="ancho">No deja guardar</td><td>Falta un campo obligatorio (*) o el teléfono no tiene 10 dígitos. El formulario marca el campo.</td></tr>
+    <tr><td class="ancho">"No se pudo guardar..."</td><td>Nombre muy largo, o archivo movido o borrado. No cierres el formulario: guardá de nuevo.</td></tr>
     <tr><td class="ancho">Up Grade, Down Grade y Renovación aparecen en gris</td><td>El servicio es Internet Dinámico, que no tiene esas opciones.</td></tr>
     <tr><td class="ancho">La descripción tiene partes [entre corchetes]</td><td>Falta cargar ese dato (dirección, localidad, techo, plan, extremos A/B).</td></tr>
     <tr><td class="ancho">El PDF sale con fecha, hora y ruta en los bordes</td><td>En el cuadro de impresión: <b>Más configuraciones</b>, destildá <b>Encabezados y pies de página</b>.</td></tr>

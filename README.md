@@ -6,7 +6,7 @@ Estandarización de las solicitudes de servicio (Internet Dedicado, Internet Din
 
 Se abre con Edge o Chrome. Cada solicitud se guarda como un archivo `.json` en la carpeta de Teams (sincronizada con OneDrive) y se puede exportar a PDF para las firmas.
 
-- **Guardar solicitud**: valida los campos y guarda el `.json`. Luego ofrece exportar el PDF con el mismo nombre. El nombre sugerido es `Solicitud de Servicio <servicio> - <tipo de solicitud> - <razón social> - <Mbps> Mbps - <mes año>` (mes y año de la fecha de contrato).
+- **Guardar solicitud**: valida los campos y guarda el `.json`. Luego ofrece exportar el PDF con el mismo nombre. El nombre sugerido es `<servicio> - <tipo de solicitud> - <razón social> - <Mbps> Mbps - <mes año>` (mes y año de la fecha de contrato). Tiene como máximo 95 caracteres, por el límite de largo de ruta de Windows: si se pasa, se recorta la razón social.
 - Persona N° y Suministro N° son opcionales: se completan después, cuando se asigna el suministro. Relev. Técnico, Instalación, Domicilio y Equipamiento U.M. (sección 6), coordenadas y los teléfonos de contacto de cada email también son opcionales.
 - Importes (precio del Mb, instalación) siempre con centavos (`1` → `1,00`); la moneda predeterminada del abono es u$s. Con 0 cuotas o importe 0, el cargo por única vez queda en 0,00. La sección 3.3 se completa sola con 3.1 y 3.2.
 - Razón social y domicilios se guardan en mayúsculas.

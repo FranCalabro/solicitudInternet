@@ -1638,19 +1638,24 @@
     return 'SOL-' + d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + '-' + p(d.getHours()) + p(d.getMinutes()) + p(d.getSeconds()) + '-' + azar;
   }
 
-  // "Solicitud de Servicio Internet Dedicado - Up Grade - RAZÓN SOCIAL - 2.500 Mbps - Diciembre 2026.json"
+  // "Internet Dedicado - Up Grade - RAZÓN SOCIAL - 2.500 Mbps - Diciembre 2026.json"
+  // Windows no admite rutas de más de 259 caracteres: la carpeta SOLICITUDES sincronizada usa unos 145 (hasta 156
+  // según el usuario) y Edge agrega ".crswap" (7) al archivo temporal. Si el nombre se pasa, se recorta la razón social.
+  const MAX_NOMBRE = 95;
   const MESES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
 
   function nombreArchivo(registro) {
     const d = registro.datos;
     const limpiar = t => (t || '').replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim();   // caracteres no permitidos en nombres de archivo
     const servicio = limpiar(d.tipo_servicio) || 'Servicio sin definir';
-    const razon = limpiar(d.razon_social).slice(0, 80).trim() || 'Sin razón social';
+    const razon = limpiar(d.razon_social) || 'Sin razón social';
     const mbps = (d.ancho_banda != null ? Number(d.ancho_banda).toLocaleString('es-AR') : '[s-d]') + ' Mbps';
     const fecha = d.fecha_contrato ? new Date(d.fecha_contrato + 'T00:00:00') : new Date();   // mes y año de la solicitud
     const mesAnio = MESES[fecha.getMonth()] + ' ' + fecha.getFullYear();
     const tipo = limpiar(d.tipo_solicitud) || 'Tipo sin definir';
-    return 'Solicitud de Servicio ' + servicio + ' - ' + tipo + ' - ' + razon + ' - ' + mbps + ' - ' + mesAnio + '.json';
+    const antes = servicio + ' - ' + tipo + ' - ';
+    const despues = ' - ' + mbps + ' - ' + mesAnio + '.json';
+    return antes + razon.slice(0, MAX_NOMBRE - antes.length - despues.length).trim() + despues;
   }
 
   function descargarArchivo(contenido, nombre) {
@@ -1662,6 +1667,13 @@
     a.click();
     a.remove();
     setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
+  }
+
+  // Si falla el guardado de un archivo nuevo, Edge deja uno vacío (0 bytes): se borra solo si no tiene nada
+  async function borrarSiVacio(manejador) {
+    try {
+      if ((await manejador.getFile()).size === 0) await manejador.remove();
+    } catch (e) { /* no se pudo borrar: queda el archivo vacío, que el Excel ignora */ }
   }
 
   async function guardarSolicitud() {
@@ -1680,20 +1692,23 @@
     const contenido = JSON.stringify(registro, null, 2);
     const nombre = nombreArchivo(registro);
     let nombreGuardado = null;
+    let destino = null;   // archivo donde se escribe; pasa a ser archivoActual solo si se pudo guardar
 
     try {
       if (window.showSaveFilePicker) {
         // Edge / Chrome: permite elegir la carpeta de Teams y sobrescribir el mismo archivo después
-        if (!archivoActual) {
-          archivoActual = await window.showSaveFilePicker({
+        destino = archivoActual;
+        if (!destino) {
+          destino = await window.showSaveFilePicker({
             suggestedName: nombre,
             id: 'solicitudes',   // Edge recuerda la última carpeta usada (la de Teams)
             types: [{ description: 'Solicitud de servicios', accept: { 'application/json': ['.json'] } }]
           });
         }
-        const escritor = await archivoActual.createWritable();
+        const escritor = await destino.createWritable();
         await escritor.write(contenido);
         await escritor.close();
+        archivoActual = destino;
         mostrarEstado('Guardado: ' + archivoActual.name);
       } else {
         descargarArchivo(contenido, nombre);
@@ -1704,7 +1719,15 @@
       marcarCambios(false);
       nombreGuardado = archivoActual ? archivoActual.name : nombre;
     } catch (e) {
-      if (e.name !== 'AbortError') alert('No se pudo guardar la solicitud: ' + e.message);
+      if (e.name === 'NotFoundError') {
+        // Ruta demasiado larga, o el archivo abierto se movió, borró o renombró: el próximo Guardar vuelve a preguntar dónde
+        if (destino && !archivoActual) await borrarSiVacio(destino);
+        archivoActual = null;
+        alert('No se pudo guardar la solicitud: el nombre del archivo es demasiado largo, o el archivo se movió, se borró o se renombró.\n\n' +
+          'Los datos siguen en el formulario. Tocá de nuevo "Guardar solicitud", elegí la carpeta SOLICITUDES y, si hace falta, acortá el nombre.');
+      } else if (e.name !== 'AbortError') {
+        alert('No se pudo guardar la solicitud: ' + e.message);
+      }
     }
 
     if (nombreGuardado && confirm('Solicitud guardada.\n¿Exportar también en PDF?')) {
