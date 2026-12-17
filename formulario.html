@@ -23,6 +23,12 @@
     .fila { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 15px; }
     .fila-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 15px; margin-bottom: 15px; }
     .fila-4 { display: grid; grid-template-columns: 0.5fr 2fr 1fr 1fr; gap: 15px; margin-bottom: 15px; }
+    /* Etiquetas en un renglón y casilleros en el siguiente, compartidos por toda la fila: aunque una etiqueta
+       ocupe dos líneas, los casilleros quedan alineados. Cada celda tiene que ser: label + un solo elemento. */
+    .fila-3, .fila-4 { grid-template-rows: auto 1fr; row-gap: 0; }
+    .fila-3 > div, .fila-4 > div { display: grid; grid-row: span 2; grid-template-rows: subgrid; min-width: 0; }
+    .fila-3 > div > *, .fila-4 > div > * { align-self: start; grid-row: 2; min-width: 0; }
+    .fila-3 > div > label, .fila-4 > div > label { align-self: end; grid-row: 1; }
     
     /* INPUTS */
     label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 5px; }
@@ -34,8 +40,8 @@
     textarea[readonly] { background: #f9f9f9; color: #333; }
     
     /* CAJA CON SÍMBOLO DE MONEDA */
-    .input-moneda { display: flex; align-items: center; }
-    .input-moneda span { background: #eee; border: 1px solid #ccc; border-right: none; padding: 10px; border-radius: 4px 0 0 4px; font-weight: bold; color: #555;}
+    .input-moneda { display: flex; align-items: stretch; }
+    .input-moneda span { display: flex; align-items: center; box-sizing: border-box; background: #eee; border: 1px solid #ccc; border-right: none; padding: 0 10px; border-radius: 4px 0 0 4px; font-weight: bold; color: #555;}
     .input-moneda input { border-radius: 0 4px 4px 0; }
     
     /* OBSERVACIONES (CONTRATO) */
@@ -100,8 +106,13 @@
     .etiqueta-sitio-inline { font-weight: normal; color: #0f5132; }
     .fila-sitios { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 15px; }
     .fila-sitios:empty { display: none; }
-    .etiqueta-sitio { display: inline-block; background: #e8f5e9; color: #0f5132; font-weight: bold; font-size: 13px; padding: 4px 10px; border-radius: 12px; margin-top: 26px; }
-    .btn-quitar { display: block; margin-top: 6px; padding: 3px 8px; border: 1px solid #c53030; background: #fff; color: #c53030; border-radius: 4px; cursor: pointer; font-size: 12px; font-family: inherit; }
+    /* Totales de 3.1: uno debajo del otro con un solo sitio; con varios, en la fila de totales, debajo de las columnas de importes */
+    #totales_21 { display: flex; flex-direction: column; gap: 10px; }
+    .multisitio #totales_21 { flex-direction: row; gap: 15px; }
+    .multisitio #totales_21 > div { flex: 1 1 0; min-width: 0; }
+    .fila-4 > #lugar_totales_21_arriba, .fila-4 > #lugar_totales_21_abajo { display: block; }
+    #lugar_totales_21_abajo { grid-column: 3 / span 2; }
+    .btn-quitar { display: block; justify-self: start; margin-top: 6px; padding: 3px 8px; border: 1px solid #c53030; background: #fff; color: #c53030; border-radius: 4px; cursor: pointer; font-size: 12px; font-family: inherit; }
     .btn-quitar:hover { background: #fff5f5; }
     .acciones-sitios { display: flex; align-items: center; gap: 10px; margin: 0 0 15px 0; }
     .btn-agregar-sitio { padding: 6px 12px; border: 1px dashed #0f5132; background: #f3faf5; color: #0f5132; border-radius: 4px; cursor: pointer; font-weight: 600; font-family: inherit; font-size: 13px; }
@@ -122,6 +133,9 @@
       .contenedor { padding: 16px; }
       .fila, .fila-3, .fila-4, .fila-4-iguales, .bloque-firma, .fila-sitios { grid-template-columns: 1fr; }
       .radio-group { flex-wrap: wrap; }
+      .fila-3, .fila-4 { grid-template-rows: none; }
+      .fila-3 > div, .fila-4 > div { display: block; grid-row: auto; margin-bottom: 15px; }
+      #lugar_totales_21_abajo { grid-column: auto; }
     }
 
     /* REGLAS PARA IMPRESIÓN (Aquí ocurre la magia del logo en cada hoja) */
@@ -151,10 +165,12 @@
       fieldset { padding: 8px 14px 10px 14px; margin-bottom: 10px; }
       legend { font-size: 15px; }
       .titulo-seccion { margin: 10px 0 8px 0; font-size: 12px; }
-      .fila, .fila-3, .fila-4, .fila-4-iguales { gap: 10px; margin-bottom: 8px; }
+      .fila, .fila-4-iguales { gap: 10px; margin-bottom: 8px; }
+      .fila-3, .fila-4 { column-gap: 10px; margin-bottom: 8px; }
+      .multisitio #totales_21 { gap: 10px; }
       label { font-size: 12px; margin-bottom: 3px; }
       input[type="text"], input[type="date"], input[type="number"], input[type="email"], select, textarea { padding: 5px 8px; font-size: 12px; }
-      .input-moneda span { padding: 5px 8px; }
+      .input-moneda span { padding: 0 8px; }
       .radio-group { margin-top: 2px; }
       .observaciones { padding: 8px 12px; margin-top: 10px; font-size: 11px; line-height: 1.35; }
       .observaciones ul { margin: 2px 0 6px 0; }
@@ -164,7 +180,8 @@
       .tel-contacto { margin-top: 4px; }
       #condiciones_comerciales { box-shadow: none !important; }
       .bloque-sitio { break-inside: avoid; }
-      .etiqueta-sitio { margin-top: 18px; padding: 2px 8px; font-size: 11px; }
+      .aviso-mbps { font-size: 12px; padding: 4px 0; }
+      .pie-pagina { margin-top: 12px !important; padding-top: 8px !important; font-size: 12px !important; }
       .banda-sitio { margin-top: 4px; gap: 6px; }
       .tabla-firmas { margin-top: 5px; }
       .tabla-firmas td { height: 75px; }
@@ -484,7 +501,7 @@
       <!-- 3.1 CARGOS A FACTURAR (CUOTAS) -->
       <!-- Una fila por sitio de instalación (data-sitio). Las cuotas son las mismas para todos los sitios. -->
       <div class="titulo-seccion" style="margin-top: 0;">3.1 Cargos a Facturar (Dpto. Comercial)</div>
-      <div class="fila-4 fila-sitio" data-sitio="1" style="align-items: start;">
+      <div class="fila-4 fila-sitio" data-sitio="1">
         <div>
           <label>Cuotas *</label>
           <select id="cant_21" name="cant_21" required>
@@ -506,27 +523,27 @@
           </div>
         </div>
         <div id="lugar_totales_21_arriba">
-          <div id="totales_21" style="display: flex; flex-direction: column; gap: 10px;">
+          <div id="totales_21">
             <div>
-              <label style="color: #555; font-size: 13px;">Subtotal (por cuota)<span class="etiqueta-sitio-inline"> – todos los sitios</span></label>
+              <label style="color: #555;">Subtotal (por cuota)</label>
               <div class="input-moneda">
                 <span>u$s</span>
-                <input type="text" id="sub_21" name="sub_21" readonly tabindex="-1" style="background-color: #f9f9f9; padding: 8px;">
+                <input type="text" id="sub_21" name="sub_21" readonly tabindex="-1">
               </div>
             </div>
             <div>
               <!-- COLOR: Verde oscuro para el Total -->
-              <label style="color: #0f5132;">Total<span class="etiqueta-sitio-inline"> – todos los sitios</span></label>
+              <label style="color: #0f5132;">Total</label>
               <div class="input-moneda">
                 <span style="background: #0f5132; color: white; border-color: #0f5132;">u$s</span>
-                <input type="text" id="tot_21" name="tot_21" readonly tabindex="-1" style="font-weight: bold; border-color: #0f5132; background-color: #e8f5e9; padding: 8px;">
+                <input type="text" id="tot_21" name="tot_21" readonly tabindex="-1" style="font-weight: bold; border-color: #0f5132; background-color: #e8f5e9;">
               </div>
             </div>
           </div>
         </div>
       </div>
       <div id="sitios_extra_21"></div>
-      <div class="fila-4 solo-multisitio" id="fila_totales_21"><div></div><div></div><div></div><div id="lugar_totales_21_abajo"></div></div>
+      <div class="fila-4 solo-multisitio" id="fila_totales_21"><div></div><div><label>Todos los sitios</label></div><div id="lugar_totales_21_abajo"></div></div>
       <div class="acciones-sitios no-imprimir">
         <button type="button" class="btn-agregar-sitio" onclick="agregarSitio()">+ Agregar sitio de instalación</button>
         <span class="info-sitios"></span>
@@ -547,6 +564,7 @@
         </div>
         <div>
           <label>Descripción *<span class="etiqueta-sitio-inline"> (Sitio 1)</span></label>
+          <div>
           <textarea id="desc_22" name="desc_22" data-campo="desc_22" rows="3" required data-guardar="si"></textarea>
           <div class="banda-sitio solo-multisitio">
             <div>
@@ -562,6 +580,7 @@
           <div id="caja_unitario_22" style="display: none; margin-top: 8px; max-width: 220px;">
             <label>Importe unitario del Mbps</label>
             <div class="input-moneda"><span class="simbolo-abono">u$s</span><input type="text" id="unitario_22" readonly tabindex="-1"></div>
+          </div>
           </div>
         </div>
         <div>
@@ -840,7 +859,7 @@
     </div>
 
     <!-- PIE DE PÁGINA INSTITUCIONAL -->
-    <div style="text-align: center; margin-top: 40px; font-size: 13px; color: #555; border-top: 1px solid #ddd; padding-top: 15px;">
+    <div class="pie-pagina" style="text-align: center; margin-top: 40px; font-size: 13px; color: #555; border-top: 1px solid #ddd; padding-top: 15px;">
       <strong>EPEC S.A.U. – Departamento Servicios de Telecomunicaciones</strong><br>
       Tablada 350 – 5000 Córdoba Tel.: (0351) 429-6500
     </div>
@@ -997,11 +1016,14 @@
       '<input type="text" data-campo="suministro_n" placeholder="Se completa al asignarse"></div>';
   }
 
+  function htmlEtiquetaDescripcion(n) {
+    return '<label>Descripción *<span class="etiqueta-sitio-inline"> (<span class="nombre-sitio">Sitio ' + n + '</span>)</span></label>';
+  }
+
   function htmlFila21(n) {
-    return '<div class="fila-4 fila-sitio" data-sitio="' + n + '" style="align-items: start;">' +
-        '<div><span class="etiqueta-sitio nombre-sitio">Sitio ' + n + '</span>' +
-          '<button type="button" class="btn-quitar no-imprimir" onclick="quitarSitio(this)">Quitar sitio</button></div>' +
-        '<div><label>Descripción *</label><textarea data-campo="desc_21" rows="3" required></textarea></div>' +
+    return '<div class="fila-4 fila-sitio" data-sitio="' + n + '">' +
+        '<div><button type="button" class="btn-quitar no-imprimir" onclick="quitarSitio(this)">Quitar sitio</button></div>' +
+        '<div>' + htmlEtiquetaDescripcion(n) + '<textarea data-campo="desc_21" rows="3" required></textarea></div>' +
         '<div><label>Importe Total *</label><div class="input-moneda"><span>u$s</span>' +
           '<input type="text" data-campo="imp_21" class="importe" inputmode="decimal" required placeholder="0,00"></div></div>' +
         '<div></div>' +
@@ -1010,13 +1032,13 @@
 
   function htmlFila22(n) {
     return '<div class="fila-4 fila-sitio" data-sitio="' + n + '">' +
-        '<div><span class="etiqueta-sitio nombre-sitio">Sitio ' + n + '</span></div>' +
-        '<div><label>Descripción *</label><textarea data-campo="desc_22" rows="3" required></textarea>' +
+        '<div></div>' +
+        '<div>' + htmlEtiquetaDescripcion(n) + '<div><textarea data-campo="desc_22" rows="3" required></textarea>' +
           '<div class="banda-sitio">' +
             '<div><label>Mbps del sitio *</label><input type="text" data-campo="ancho_banda" class="mbps-sitio" inputmode="numeric" required placeholder="Ej: 100" oninput="formatearAnchoBanda(this)"></div>' +
             '<div><label>Precio del Mb *</label><div class="input-moneda"><span class="simbolo-abono">u$s</span>' +
               '<input type="text" data-campo="precio_mb" class="importe precio-sitio" data-decimales-max="4" inputmode="decimal" required placeholder="0,00"></div></div>' +
-          '</div></div>' +
+          '</div></div></div>' +
         '<div><label>Importe mensual</label><div class="input-moneda"><span class="simbolo-abono">u$s</span>' +
           '<input type="text" data-campo="imp_22" readonly tabindex="-1"></div></div>' +
         '<div><label>Total</label><div class="input-moneda"><span class="simbolo-abono">u$s</span>' +
@@ -1839,6 +1861,10 @@
     const enlace = 'entre ' + textoSitio(n, 'extremo_a_lugar', 'extremo A') + ', ' + textoSitio(n, 'extremo_a_localidad', 'localidad A') +
                    ' y ' + textoSitio(n, 'extremo_b_lugar', 'extremo B') + ', ' + textoSitio(n, 'extremo_b_localidad', 'localidad B');
 
+    // Con varios sitios, la descripción de 3.1 identifica el lugar también con las coordenadas (si se cargaron)
+    const coordenadas = valorSitio(n, 'coordenadas');
+    const ubicacion = cantidadSitios() > 1 && coordenadas !== '' ? ' (coordenadas: ' + coordenadas + ')' : '';
+
     // Internet Dedicado: el abono depende de si admite 95% Percentil, no del tipo de solicitud
     const abonoDedicado = admitePercentil()
       ? 'Abono Mensual de Servicio de Internet Dedicado con ancho de banda ' + mbps + ' (Vínculo hasta ' + textoCampo('techo_mbps', 'techo') + ' Mbps) - 95 % Percentil'
@@ -1846,32 +1872,32 @@
 
     if (servicio === 'Internet Dedicado' && esAlta(tipo)) {
       return {
-        d21: 'Habilitación y puesta en funcionamiento de un port ubicado en ' + lugar + ', incluye configuración de equipamiento, administración de direcciones, puesta en marcha y pruebas de conectividad.',
+        d21: 'Habilitación y puesta en funcionamiento de un port ubicado en ' + lugar + ubicacion + ', incluye configuración de equipamiento, administración de direcciones, puesta en marcha y pruebas de conectividad.',
         d22: abonoDedicado
       };
     }
     if (servicio === 'Internet Dedicado' && esCambio(tipo)) {
       return {
-        d21: 'Renovación del Servicio de Internet Dedicado en ' + lugar,
+        d21: 'Renovación del Servicio de Internet Dedicado en ' + lugar + ubicacion,
         d22: abonoDedicado
       };
     }
     if (servicio === 'Internet Dinámico' && esAlta(tipo)) {
       const plan = textoCampo('plan_dinamico', 'plan S1/S2/S3/S4');
       return {
-        d21: 'Habilitación de Servicio de Internet ' + plan + ' de la nave ubicada en ' + lugar + ', incluye configuración de equipamiento, administración de direcciones, puesta en marcha y pruebas de conectividad.',
+        d21: 'Habilitación de Servicio de Internet ' + plan + ' de la nave ubicada en ' + lugar + ubicacion + ', incluye configuración de equipamiento, administración de direcciones, puesta en marcha y pruebas de conectividad.',
         d22: 'Abono Mensual Servicio Internet ' + plan
       };
     }
     if (servicio === 'Transporte de Datos' && esAlta(tipo)) {
       return {
-        d21: 'Obra e instalación de un tendido de fibra óptica y la habilitación de Servicios de Transporte de Datos mediante un enlace de fibra óptica ' + enlace + '.',
+        d21: 'Obra e instalación de un tendido de fibra óptica y la habilitación de Servicios de Transporte de Datos mediante un enlace de fibra óptica ' + enlace + ubicacion + '.',
         d22: 'Abono Mensual de Servicio de Enlace Transparente para Transmisión de Datos con un piso de ' + mbps + ', ' + enlace + '.'
       };
     }
     if (servicio === 'Transporte de Datos' && esCambio(tipo)) {
       return {
-        d21: 'Habilitación de ' + tipo + ' Servicio Enlace Transparente para Transmisión de Datos con ' + mbps + ', ' + enlace + '.',
+        d21: 'Habilitación de ' + tipo + ' Servicio Enlace Transparente para Transmisión de Datos con ' + mbps + ', ' + enlace + ubicacion + '.',
         d22: 'Abono Mensual de Servicio de Enlace Transparente para Transmisión de Datos con ancho de banda ' + mbps + '. Se facturará un piso de ' + mbps + ' y el excedente según el 95 percentil del mes.'
       };
     }
