@@ -1638,11 +1638,18 @@
     return 'SOL-' + d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + '-' + p(d.getHours()) + p(d.getMinutes()) + p(d.getSeconds()) + '-' + azar;
   }
 
-  // "Internet Dedicado - Up Grade - RAZÓN SOCIAL - 2.500 Mbps - Diciembre 2026.json"
-  // Windows no admite rutas de más de 259 caracteres: la carpeta SOLICITUDES sincronizada usa unos 145 (hasta 156
-  // según el usuario) y Edge agrega ".crswap" (7) al archivo temporal. Si el nombre se pasa, se recorta la razón social.
-  const MAX_NOMBRE = 95;
-  const MESES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+  // "Solicitud de Servicio Internet Dedicado - Up Grade - RAZÓN SOCIAL - 2.500 Mbps - 122026.json"
+  // (el prefijo es convención de la empresa; el mes y año van como MMAAAA para que el nombre sea corto)
+  // Windows no admite rutas de más de 259 caracteres y la carpeta de Teams ya usa unos 145 (depende del usuario de la PC).
+  // Además Edge agrega ".crswap" (7) al guardar, y se dejan 4 por si hay que agregar " (2)". Si no entra, se recorta la razón social.
+  function largoMaximoNombre() {
+    const habitual = 103;
+    if (location.protocol !== 'file:') return habitual;
+    let ruta = location.pathname;
+    try { ruta = decodeURIComponent(ruta); } catch (e) { /* se usa sin decodificar */ }
+    const carpeta = ruta.replace(/^\//, '').replace(/[^\/]*$/, '') + 'SOLICITUDES/';
+    return Math.min(habitual, 259 - 7 - 4 - carpeta.length);
+  }
 
   function nombreArchivo(registro) {
     const d = registro.datos;
@@ -1651,13 +1658,13 @@
     const razon = limpiar(d.razon_social) || 'Sin razón social';
     const mbps = (d.ancho_banda != null ? Number(d.ancho_banda).toLocaleString('es-AR') : '[s-d]') + ' Mbps';
     const fecha = d.fecha_contrato ? new Date(d.fecha_contrato + 'T00:00:00') : new Date();   // mes y año de la solicitud
-    const mesAnio = MESES[fecha.getMonth()] + ' ' + fecha.getFullYear();
+    const mesAnio = String(fecha.getMonth() + 1).padStart(2, '0') + fecha.getFullYear();
     const tipo = limpiar(d.tipo_solicitud) || 'Tipo sin definir';
-    const antes = servicio + ' - ' + tipo + ' - ';
+    const antes = 'Solicitud de Servicio ' + servicio + ' - ' + tipo + ' - ';
     const despues = ' - ' + mbps + ' - ' + mesAnio + '.json';
-    return antes + razon.slice(0, MAX_NOMBRE - antes.length - despues.length).trim() + despues;
+    const lugar = Math.max(5, largoMaximoNombre() - antes.length - despues.length);
+    return antes + razon.slice(0, lugar).trim() + despues;
   }
-
   function descargarArchivo(contenido, nombre) {
     const url = URL.createObjectURL(new Blob([contenido], { type: 'application/json' }));
     const a = document.createElement('a');
