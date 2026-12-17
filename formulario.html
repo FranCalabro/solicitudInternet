@@ -712,8 +712,8 @@
       <div class="titulo-sitio solo-multisitio"><span class="nombre-sitio">Sitio 1</span></div>
       <div class="fila">
         <div>
-          <label>Domicilio *</label>
-          <select id="domicilio_instalacion" name="domicilio_instalacion" data-campo="domicilio_instalacion" required>
+          <label>Domicilio</label>
+          <select id="domicilio_instalacion" name="domicilio_instalacion" data-campo="domicilio_instalacion">
             <option value="">Seleccionar...</option>
             <option value="Empalme">Empalme</option>
             <option value="Policia">Policia</option>
@@ -790,9 +790,9 @@
 
       <div class="fila">
         <div>
-          <label>Equipamiento U.M. *</label>
+          <label>Equipamiento U.M.</label>
           <div class="radio-group">
-            <label><input type="radio" name="equipamiento_um" data-campo="equipamiento_um" value="Provee Cliente" required> Provee Cliente</label>
+            <label><input type="radio" name="equipamiento_um" data-campo="equipamiento_um" value="Provee Cliente"> Provee Cliente</label>
             <label><input type="radio" name="equipamiento_um" data-campo="equipamiento_um" value="Provee EPEC"> Provee EPEC</label>
           </div>
         </div>
@@ -874,6 +874,11 @@
       if (e.target.classList && e.target.classList.contains('importe')) formatearImporte(e.target);
       refrescarFormulario();
       marcarCambios(true);
+    });
+    // Localidad de instalación o precio de un sitio que quedó vacío: al salir del campo vuelve a copiarse el general
+    form.addEventListener('focusout', function(e) {
+      const campo = e.target.dataset ? e.target.dataset.campo : '';
+      if ((campo === 'localidad_instalacion' || campo === 'precio_mb') && e.target.value.trim() === '') refrescarFormulario();
     });
     // En las condiciones comerciales se pega solo texto (sin formatos de Word, mails, etc.)
     document.getElementById('condiciones_comerciales').addEventListener('paste', function(e) {
@@ -1512,8 +1517,8 @@
       if (bloqueSitio(n).querySelector('[data-caja="lugar"]').style.display === 'none') {
         locInst.value = '';                       // Transporte de Datos: se usan los extremos A/B
         locInst.dataset.manual = '';
-      } else if (!locInst.dataset.manual) {
-        locInst.value = localidadComercial;
+      } else if (!locInst.dataset.manual && document.activeElement !== locInst) {
+        locInst.value = localidadComercial;       // mientras se escribe no se toca, así se puede borrar y poner otra
       }
       if (!provInst.dataset.manual) provInst.value = provinciaComercial;
     }

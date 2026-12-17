@@ -7,7 +7,7 @@ Estandarización de las solicitudes de servicio (Internet Dedicado, Internet Din
 Se abre con Edge o Chrome. Cada solicitud se guarda como un archivo `.json` en la carpeta de Teams (sincronizada con OneDrive) y se puede exportar a PDF para las firmas.
 
 - **Guardar solicitud**: valida los campos y guarda el `.json`. Luego ofrece exportar el PDF con el mismo nombre. El nombre sugerido es `Solicitud de Servicio <servicio> - <tipo de solicitud> - <razón social> - <Mbps> Mbps - <mes año>` (mes y año de la fecha de contrato).
-- Persona N° y Suministro N° son opcionales: se completan después, cuando se asigna el suministro. Relev. Técnico, Instalación, coordenadas y los teléfonos de contacto de cada email también son opcionales.
+- Persona N° y Suministro N° son opcionales: se completan después, cuando se asigna el suministro. Relev. Técnico, Instalación, Domicilio y Equipamiento U.M. (sección 6), coordenadas y los teléfonos de contacto de cada email también son opcionales.
 - Importes (precio del Mb, instalación) siempre con centavos (`1` → `1,00`); la moneda predeterminada del abono es u$s. Con 0 cuotas o importe 0, el cargo por única vez queda en 0,00. La sección 3.3 se completa sola con 3.1 y 3.2.
 - Razón social y domicilios se guardan en mayúsculas.
 - **Condiciones comerciales**: texto estándar según la moneda (el Cargo de Habilitación solo en Nuevo Cliente / Nuevo Producto; con 2 o 3 cuotas se agrega la condición de pago con seña del 30%; con 95% Percentil, cómo se calcula el Cargo Mensual); se puede editar para casos particulares (se guarda en `datos.condiciones_comerciales`, `null` = estándar; en el Excel figura como Estándar/Particulares). "Restaurar texto estándar" lo vuelve al original.

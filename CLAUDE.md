@@ -21,9 +21,10 @@ Objetivo a futuro: comparar contra facturación ("neto"). El usuario escribe en 
 - Nombre de archivo: `Solicitud de Servicio <servicio> - <tipo solicitud> - <RAZÓN SOCIAL> - <Mbps> Mbps - <Mes Año>`.
 - Guardar/abrir con File System Access API (`id:'solicitudes'`), con descarga como alternativa. PDF = `window.print()` con `document.title` = nombre.
 - **Realizar renovación**: copia la solicitud abierta en una nueva (`solicitud_origen` = la original), con fecha de hoy, tipo sin elegir e instalación 0,00.
-- Opcionales: Relev. Técnico, Instalación, Persona N°, Suministro N°, coordenadas, teléfonos de contacto de los 3 emails (`contacto_domicilio/tecnico/comercial`, mismo formato que el teléfono: característica + número = 10 dígitos). Cuenta N° y Contrato N° **se eliminaron**.
+- Opcionales: Relev. Técnico, Instalación, Persona N°, Suministro N°, Domicilio (`domicilio_instalacion`) y Equipamiento U.M. de la sección 6, coordenadas, teléfonos de contacto de los 3 emails (`contacto_domicilio/tecnico/comercial`, mismo formato que el teléfono: característica + número = 10 dígitos). Cuenta N° y Contrato N° **se eliminaron**.
 - Importes (`precio_mb` hasta 4 decimales, `imp_21`): `type=text`, `parsearNumero` (formato es-AR) y se muestran con centavos (`1` → `1,00`); se guardan como número. Moneda por defecto: u$s.
 - 3.1: cuotas 0–3; con 0 cuotas el importe pasa a 0,00 y se bloquea. 3.3 se calcula sola desde 3.1 y 3.2. Instalación siempre en u$s; el abono en la moneda elegida.
+- Localidad/provincia de instalación: se copian de la cuenta hasta que se cambian a mano (`dataset.manual`). No se recopia mientras el campo tiene el foco; si queda vacío, al salir vuelve la de la cuenta.
 - Clase `.mayusculas` (razón social, domicilio, dirección de instalación, extremos A/B, detalle del sitio): se pasa a mayúsculas al escribir y al guardar.
 - **Condiciones Comerciales** (`#condiciones_comerciales`, contenteditable): texto estándar generado por `textoCondicionesEstandar(op)` según:
   - la moneda (textos de Precios/Facturación distintos para USD y ARS);
