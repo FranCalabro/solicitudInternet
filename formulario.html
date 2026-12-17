@@ -115,6 +115,8 @@
     #lugar_totales_21_abajo { grid-column: 3 / span 2; }
     .btn-quitar { display: block; justify-self: start; margin-top: 6px; padding: 3px 8px; border: 1px solid #c53030; background: #fff; color: #c53030; border-radius: 4px; cursor: pointer; font-size: 12px; font-family: inherit; }
     .btn-quitar:hover { background: #fff5f5; }
+    .desc-particular { display: none; align-items: center; flex-wrap: wrap; gap: 4px 10px; margin-top: 4px; font-size: 12px; color: #92400e; }
+    .desc-particular button { padding: 2px 8px; border: 1px solid #0f5132; background: #fff; color: #0f5132; border-radius: 4px; cursor: pointer; font-size: 12px; font-family: inherit; }
     .acciones-sitios { display: flex; align-items: center; gap: 10px; margin: 0 0 15px 0; }
     .btn-agregar-sitio { padding: 6px 12px; border: 1px dashed #0f5132; background: #f3faf5; color: #0f5132; border-radius: 4px; cursor: pointer; font-weight: 600; font-family: inherit; font-size: 13px; }
     .btn-agregar-sitio:hover { background: #e8f5e9; }
@@ -523,7 +525,11 @@
         </div>
         <div>
           <label>Descripción *<span class="etiqueta-sitio-inline"> (Sitio 1)</span></label>
-          <textarea id="desc_21" name="desc_21" data-campo="desc_21" rows="3" required data-guardar="si"></textarea>
+          <!-- Texto estándar editable para casos particulares (ver actualizarDescripciones) -->
+          <div>
+            <textarea id="desc_21" name="desc_21" data-campo="desc_21" rows="3" required data-guardar="si"></textarea>
+            <div class="desc-particular no-imprimir"><span>Texto particular: no se actualiza solo.</span><button type="button" onclick="restaurarDescripcion(this)">Restaurar texto estándar</button></div>
+          </div>
         </div>
         <div>
           <label>Importe Total *</label>
@@ -896,6 +902,7 @@
       if (e.target.classList && e.target.classList.contains('mayusculas')) pasarAMayusculas(e.target);
       if (e.target.id === 'condiciones_comerciales') marcarCondicionesManual();
       if (e.target.classList && e.target.classList.contains('precio-sitio')) marcarManual(e.target);
+      if (e.target.dataset && e.target.dataset.campo === 'desc_21') marcarManual(e.target);
       refrescarFormulario();
       marcarCambios(true);
     });
@@ -904,10 +911,10 @@
       refrescarFormulario();
       marcarCambios(true);
     });
-    // Localidad de instalación o precio de un sitio que quedó vacío: al salir del campo vuelve a copiarse el general
+    // Localidad de instalación, precio de un sitio o descripción de 3.1 que quedó vacía: al salir del campo vuelve el valor automático
     form.addEventListener('focusout', function(e) {
       const campo = e.target.dataset ? e.target.dataset.campo : '';
-      if ((campo === 'localidad_instalacion' || campo === 'precio_mb') && e.target.value.trim() === '') refrescarFormulario();
+      if (['localidad_instalacion', 'precio_mb', 'desc_21'].includes(campo) && e.target.value.trim() === '') refrescarFormulario();
     });
     // En las condiciones comerciales se pega solo texto (sin formatos de Word, mails, etc.)
     document.getElementById('condiciones_comerciales').addEventListener('paste', function(e) {
@@ -1033,7 +1040,8 @@
   function htmlFila21(n) {
     return '<div class="fila-4 fila-sitio" data-sitio="' + n + '">' +
         '<div><button type="button" class="btn-quitar no-imprimir" onclick="quitarSitio(this)">Quitar sitio</button></div>' +
-        '<div>' + htmlEtiquetaDescripcion(n) + '<textarea data-campo="desc_21" rows="3" required></textarea></div>' +
+        '<div>' + htmlEtiquetaDescripcion(n) + '<div><textarea data-campo="desc_21" rows="3" required></textarea>' +
+          '<div class="desc-particular no-imprimir"><span>Texto particular: no se actualiza solo.</span><button type="button" onclick="restaurarDescripcion(this)">Restaurar texto estándar</button></div></div></div>' +
         '<div><label>Importe Total *</label><div class="input-moneda"><span>u$s</span>' +
           '<input type="text" data-campo="imp_21" class="importe" inputmode="decimal" required placeholder="0,00"></div></div>' +
         '<div></div>' +
@@ -1725,6 +1733,8 @@
       id_solicitud: idSolicitudActual || generarIdSolicitud(),
       solicitud_origen: idSolicitudOrigen,
       guardado: new Date().toISOString(),
+      // Fuera de "datos" porque el Excel arma una columna con cada campo de "datos"
+      descripciones_particulares: sitiosConDescripcionParticular(),
       datos: recolectarCampos(),
       calculado: obtenerCalculos()
     };
@@ -1867,9 +1877,9 @@
 
     // Con varios sitios, cada uno con su ancho de banda; con uno solo, el contratado
     const mbps = (cantidadSitios() > 1 ? textoSitio(n, 'ancho_banda', 'ancho de banda') : textoCampo('ancho_banda', 'ancho de banda')) + ' Mbps';
-    const lugar = textoSitio(n, 'direccion_instalacion', 'dirección de instalación') + ', ' + textoSitio(n, 'localidad_instalacion', 'localidad');
-    const enlace = 'entre ' + textoSitio(n, 'extremo_a_lugar', 'extremo A') + ', ' + textoSitio(n, 'extremo_a_localidad', 'localidad A') +
-                   ' y ' + textoSitio(n, 'extremo_b_lugar', 'extremo B') + ', ' + textoSitio(n, 'extremo_b_localidad', 'localidad B');
+    const lugar = textoSitio(n, 'direccion_instalacion', 'dirección de instalación') + ', localidad ' + textoSitio(n, 'localidad_instalacion', 'nombre de la localidad');
+    const enlace = 'entre ' + textoSitio(n, 'extremo_a_lugar', 'extremo A') + ', localidad ' + textoSitio(n, 'extremo_a_localidad', 'nombre de la localidad A') +
+                   ' y ' + textoSitio(n, 'extremo_b_lugar', 'extremo B') + ', localidad ' + textoSitio(n, 'extremo_b_localidad', 'nombre de la localidad B');
 
     // Con varios sitios, la descripción de 3.1 identifica el lugar también con las coordenadas (si se cargaron)
     const coordenadas = valorSitio(n, 'coordenadas');
@@ -1914,16 +1924,21 @@
     return null;
   }
 
-  // Con texto estándar: se completa solo y no se edita. Sin texto estándar: se escribe a mano.
+  // Con texto estándar: se completa solo. Sin texto estándar: se escribe a mano.
+  // La de 3.1 se puede editar para casos particulares (dataset.manual): desde ahí no se regenera. La de 3.2 no se edita.
   function actualizarDescripciones() {
     for (let n = 1; n <= cantidadSitios(); n++) {
       const d = generarDescripciones(n);
       const campos = [['desc_21', d ? d.d21 : null], ['desc_22', d ? d.d22 : null]];
       for (const [nombre, texto] of campos) {
         const el = campoSitio(n, nombre);
-        if (texto) {
+        const editable = nombre === 'desc_21';
+        if (editable) el.parentElement.querySelector('.desc-particular').style.display = el.dataset.manual ? 'flex' : 'none';
+        if (editable && (el.dataset.manual || document.activeElement === el)) {
+          el.dataset.auto = '';   // texto particular, o se está escribiendo: no se toca
+        } else if (texto) {
           el.value = texto;
-          el.readOnly = true;
+          el.readOnly = !editable;
           el.dataset.auto = '1';
         } else {
           if (el.dataset.auto) el.value = '';   // borrar un texto automático que ya no corresponde
@@ -1936,6 +1951,27 @@
     }
   }
 
+  function restaurarDescripcion(boton) {
+    if (!confirm('¿Reemplazar la descripción editada por el texto estándar?')) return;
+    descripcionEstandar(boton.closest('[data-sitio]').dataset.sitio);
+    refrescarFormulario();
+    marcarCambios(true);
+  }
+
+  // La descripción de 3.1 del sitio n vuelve a ser automática (se completa en el próximo refrescarFormulario)
+  function descripcionEstandar(n) {
+    const el = campoSitio(n, 'desc_21');
+    el.dataset.manual = '';
+    el.dataset.auto = '1';
+  }
+
+  // Sitios con la descripción de 3.1 editada a mano
+  function sitiosConDescripcionParticular() {
+    const sitios = [];
+    for (let n = 1; n <= cantidadSitios(); n++) if (campoSitio(n, 'desc_21').dataset.manual) sitios.push(n);
+    return sitios;
+  }
+
   // Localidad/provincia de instalación cambiada a mano: deja de copiarse de la cuenta
   function marcarManual(el) {
     el.dataset.manual = el.value.trim() !== '' ? '1' : '';
@@ -1943,7 +1979,7 @@
 
   function limpiarMarcas() {
     for (let n = 1; n <= cantidadSitios(); n++) {
-      ['localidad_instalacion', 'provincia_instalacion', 'precio_mb'].forEach(function(nombre) { campoSitio(n, nombre).dataset.manual = ''; });
+      ['localidad_instalacion', 'provincia_instalacion', 'precio_mb', 'desc_21'].forEach(function(nombre) { campoSitio(n, nombre).dataset.manual = ''; });
       ['desc_21', 'desc_22'].forEach(function(nombre) { campoSitio(n, nombre).dataset.auto = ''; });
     }
     // Condiciones comerciales: vuelven al texto estándar
@@ -2014,6 +2050,11 @@
       condiciones.innerHTML = sanitizarHTML(registro.datos.condiciones_comerciales);
       condiciones.dataset.manual = '1';
     }
+    // Descripciones de 3.1 editadas a mano (las demás se regeneran con el texto estándar)
+    (registro.descripciones_particulares || []).forEach(function(n) {
+      const el = campoSitio(n, 'desc_21');
+      if (el) marcarManual(el);
+    });
     // Lo que difiere de la cuenta / del precio general fue cargado a mano
     const precioGeneral = valorImporte('precio_mb');
     for (let n = 1; n <= cantidadSitios(); n++) {
@@ -2097,7 +2138,10 @@
     document.getElementsByName('tipo_solicitud').forEach(function(r) { r.checked = false; });
     // En una renovación no se cobra instalación
     document.getElementById('cant_21').value = '1';
-    for (let n = 1; n <= cantidadSitios(); n++) campoSitio(n, 'imp_21').value = formatearMonedaVisual(0);
+    for (let n = 1; n <= cantidadSitios(); n++) {
+      campoSitio(n, 'imp_21').value = formatearMonedaVisual(0);
+      descripcionEstandar(n);   // la descripción particular era de la instalación original
+    }
     refrescarFormulario();
     marcarCambios(true);
     mostrarEstado('Renovación basada en ' + idSolicitudOrigen + ': elegí el Tipo de Solicitud');
