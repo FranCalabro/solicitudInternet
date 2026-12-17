@@ -157,8 +157,6 @@
   <div class="importante"><b>Siempre desde la carpeta sincronizada</b>
     No abras el formulario desde Teams ni desde SharePoint en el navegador: ahí no funciona. Tampoco lo descargues ni lo copies a otro lado, porque usarías una versión vieja cuando se actualice.</div>
 
-  <h3>2.3 Sacar la fecha y la ruta del PDF (una vez)</h3>
-  <p>La primera vez que exportes un PDF, en el cuadro de impresión de Edge entrá a <b>Más configuraciones</b> y <b>destildá "Encabezados y pies de página"</b>. Si no, el PDF sale con la fecha, la hora y la ruta del archivo en los bordes. Edge recuerda la elección.</p>
 </section>
 
 <!-- ===================== 3. CARGAR ===================== -->
@@ -178,7 +176,7 @@
     <tr><td><span class="boton primario">Guardar solicitud</span></td><td>Controla los campos obligatorios, guarda el .json y ofrece exportar el PDF.</td></tr>
     <tr><td><span class="boton">Exportar PDF / Imprimir</span></td><td>Genera el PDF de nuevo (por ejemplo, después de una corrección).</td></tr>
   </table>
-  <div class="nota"><b>Arriba del formulario</b> aparece el <b>N° de solicitud</b> (por ejemplo <code>SOL-20261210-101500-K7Q</code>). Lo asigna el formulario al guardar y no cambia aunque se edite la solicitud. Es el número que usa la base para identificarla.</div>
+  <div class="nota"><b>Arriba del formulario</b> aparece el <b>N° de solicitud</b> (por ejemplo <code>SOL-20261210-101500-K7Q</code>). Lo asigna el formulario al guardar y no cambia aunque se edite la solicitud. Es el número que usa la base para identificarla; no sale en el PDF.</div>
 </section>
 
 <section>
@@ -249,7 +247,7 @@
       <div class="arbol" style="white-space: normal;">Solicitud de Servicio <b>Internet Dedicado</b> - <b>Nuevo Cliente</b> - <b>COOPERATIVA DE EJEMPLO LTDA</b> - <b>300</b> Mbps - <b>122026</b>.json</div>
       (servicio – tipo de solicitud – razón social – Mbps – mes y año de la fecha de contrato: <code>122026</code> = diciembre de 2026). Si la razón social es muy larga, se recorta.</li>
     <li>El formulario pregunta <i>"¿Exportar también en PDF?"</i>. Tocá <b>Aceptar</b>.</li>
-    <li>En el cuadro de impresión elegí <b>Destino: Guardar como PDF</b>. Revisá que en <b>Más configuraciones</b> esté destildado <b>Encabezados y pies de página</b>.</li>
+    <li>En el cuadro de impresión elegí <b>Destino: Guardar como PDF</b>.</li>
     <li>Tocá <b>Guardar</b> y guardalo en la misma carpeta <code>SOLICITUDES</code>. El nombre ya viene igual al del .json.</li>
   </ol>
   <div class="ojo"><b>Si Edge avisa que el archivo ya existe</b>
@@ -347,7 +345,6 @@
     <tr><td class="ancho">"No se pudo guardar..."</td><td>Nombre muy largo, o archivo movido o borrado. No cierres el formulario: guardá de nuevo.</td></tr>
     <tr><td class="ancho">Up Grade, Down Grade y Renovación aparecen en gris</td><td>El servicio es Internet Dinámico, que no tiene esas opciones.</td></tr>
     <tr><td class="ancho">La descripción tiene partes [entre corchetes]</td><td>Falta cargar ese dato (dirección, localidad, techo, plan, extremos A/B).</td></tr>
-    <tr><td class="ancho">El PDF sale con fecha, hora y ruta en los bordes</td><td>En el cuadro de impresión: <b>Más configuraciones</b>, destildá <b>Encabezados y pies de página</b>.</td></tr>
     <tr><td class="ancho">El Excel queda en blanco al actualizar</td><td>Abrilo con Excel de escritorio (no en el navegador) y verificá que la carpeta esté sincronizada con el nombre correcto (sección 2.1).</td></tr>
     <tr><td class="ancho">Excel dice "No se encontró la carpeta…"</td><td>La carpeta del equipo no está sincronizada en tu PC o quedó con otro nombre. Repetí la sección 2.1.</td></tr>
     <tr><td class="ancho">Excel muestra "Error al cargar"</td><td>Tocá <b>Resolver</b> y quedate con la versión del servidor. Para evitarlo, cerrá el Excel al terminar.</td></tr>

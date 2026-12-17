@@ -141,28 +141,32 @@
     /* REGLAS PARA IMPRESIÓN (Aquí ocurre la magia del logo en cada hoja) */
     /* Tabla contenedora: su encabezado (thead) se repite en cada hoja impresa y reserva el lugar del logo */
     .tabla-impresion { width: 100%; border-collapse: collapse; }
-    .tabla-impresion > thead { display: none; }
+    .tabla-impresion > thead, .tabla-impresion > tfoot { display: none; }
     .tabla-impresion > tbody > tr > td { padding: 0; }
 
-    @page { size: A4; margin: 10mm 12mm; }
+    /* Sin margen de hoja: así el navegador no tiene lugar para imprimir la fecha, el título y la ruta del archivo.
+       Los márgenes los ponen .contenedor (costados) y el encabezado y pie de .tabla-impresion (arriba y abajo de cada hoja). */
+    @page { size: A4; margin: 0; }
 
     @media print {
       /* Imprimir colores de fondo aunque no esté tildado "Gráficos de fondo" */
       html, body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-      body { background-color: white; padding: 0; font-size: 12px; }
-      .contenedor { box-shadow: none; padding: 0; max-width: 100%; border-radius: 0; }
+      body { background-color: white; margin: 0; padding: 0; font-size: 12px; }
+      .contenedor { box-shadow: none; box-sizing: border-box; padding: 0 12mm; max-width: 100%; border-radius: 0; }
       .no-imprimir { display: none !important; }
 
       /* Logo en cada hoja, sin tapar contenido */
-      .logo-encabezado { position: fixed; top: 0; right: 0; margin: 0; }
-      .logo-encabezado img { max-height: 45px; }
+      .logo-encabezado { position: fixed; top: 10mm; right: 12mm; margin: 0; }
+      .logo-encabezado img { max-height: 40px; }
+      .tabla-impresion { table-layout: fixed; }
       .tabla-impresion > thead { display: table-header-group; }
-      .espacio-encabezado { height: 55px; }
+      .tabla-impresion > tfoot { display: table-footer-group; }
+      .espacio-encabezado { height: calc(10mm + 48px); }
+      .espacio-pie { height: 10mm; }
 
       /* Versión compacta */
       h2 { margin: 0 0 6px 0; padding: 0 0 6px 0; font-size: 20px; }
-      .id-solicitud { margin: 0 0 10px 0; font-size: 11px; }
-      fieldset { padding: 8px 14px 10px 14px; margin-bottom: 10px; }
+      fieldset { min-width: 0; padding: 8px 14px 10px 14px; margin-bottom: 10px; }
       legend { font-size: 15px; }
       .titulo-seccion { margin: 10px 0 8px 0; font-size: 12px; }
       .fila, .fila-4-iguales { gap: 10px; margin-bottom: 8px; }
@@ -175,7 +179,8 @@
       .observaciones { padding: 8px 12px; margin-top: 10px; font-size: 11px; line-height: 1.35; }
       .observaciones ul { margin: 2px 0 6px 0; }
       .email-boxes-container { flex-wrap: nowrap; margin-top: 4px; }
-      .email-box { width: 15px; height: 19px; font-size: 11px; }
+      .email-box { flex: 1 1 0; min-width: 0; max-width: 18px; box-sizing: border-box; height: 19px; font-size: 11px; }   /* se achican para no pasarse del ancho de la hoja */
+      #formularioEpec { zoom: 0.86; }   /* para que entre en menos hojas */
       .correo-contacto { margin-bottom: 10px; }
       .tel-contacto { margin-top: 4px; }
       #condiciones_comerciales { box-shadow: none !important; }
@@ -227,10 +232,11 @@
 
   <table class="tabla-impresion">
   <thead><tr><td><div class="espacio-encabezado"></div></td></tr></thead>
+  <tfoot><tr><td><div class="espacio-pie"></div></td></tr></tfoot>
   <tbody><tr><td>
 
   <h2>Solicitud de Servicios</h2>
-  <div class="id-solicitud">N° de solicitud: <strong id="texto_id_solicitud">(sin guardar)</strong></div>
+  <div class="id-solicitud no-imprimir">N° de solicitud: <strong id="texto_id_solicitud">(sin guardar)</strong></div>
   
   <form id="formularioEpec">
     
@@ -1375,7 +1381,7 @@
     if (!contenedor) return;
     
     contenedor.innerHTML = '';
-    const cantidadCajas = 40;
+    const cantidadCajas = Math.max(40, texto.length);   // un correo más largo no se corta
     
     for (let i = 0; i < cantidadCajas; i++) {
       let div = document.createElement('div');

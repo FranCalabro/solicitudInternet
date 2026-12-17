@@ -20,6 +20,7 @@ Objetivo a futuro: comparar contra facturación ("neto"). El usuario escribe en 
 - JSON: `{tipo_registro:'solicitud_servicio', version_formato, id_solicitud 'SOL-AAAAMMDD-HHMMSS-XXX', solicitud_origen, guardado (UTC ISO), datos, calculado}`.
 - Nombre de archivo: `Solicitud de Servicio <servicio> - <tipo solicitud> - <RAZÓN SOCIAL> - <Mbps> Mbps - <MMAAAA>` (ej. `122026`). El prefijo "Solicitud de Servicio" **es convención de la empresa: no sacarlo**. Máximo `largoMaximoNombre()` (103, o menos si la carpeta del usuario es más larga; se recorta la razón social). **No alargarlo**: la carpeta de Teams ya ocupa ~145 caracteres, Edge suma `.crswap` al guardar y Windows corta en 259 (daba NotFoundError y dejaba un .json de 0 bytes).
 - Guardar/abrir con File System Access API (`id:'solicitudes'`), con descarga como alternativa. PDF = `window.print()` con `document.title` = nombre.
+- Impresión: `@page { margin: 0 }` para que Edge no pueda imprimir fecha, título ni ruta (márgenes: `.contenedor` a los costados, `thead`/`tfoot` de `.tabla-impresion` arriba y abajo de cada hoja); `#formularioEpec { zoom: 0.86 }`. No volver a ponerle margen a `@page`. El N° interno de solicitud se ve en pantalla pero **no se imprime**.
 - **Realizar renovación**: copia la solicitud abierta en una nueva (`solicitud_origen` = la original), con fecha de hoy, tipo sin elegir e instalación 0,00.
 - Opcionales: Relev. Técnico, Instalación, Persona N°, Suministro N°, Domicilio (`domicilio_instalacion`) y Equipamiento U.M. de la sección 6, coordenadas, teléfonos de contacto de los 3 emails (`contacto_domicilio/tecnico/comercial`, mismo formato que el teléfono: característica + número = 10 dígitos). Cuenta N° y Contrato N° **se eliminaron**.
 - Importes (`precio_mb` hasta 4 decimales, `imp_21`): `type=text`, `parsearNumero` (formato es-AR) y se muestran con centavos (`1` → `1,00`); se guardan como número. Moneda por defecto: u$s.
@@ -69,7 +70,7 @@ contiene `formulario.html`, `logo.png`, `Base_Solicitudes.xlsx`, la guía en PDF
 
 - Edge headless:
   - `--dump-dom` para inyectar un `<script>` de prueba que escribe resultados en un `<pre>`;
-  - `--screenshot` / `--print-to-pdf --no-pdf-header-footer` para ver cómo se ve.
+  - `--screenshot` / `--print-to-pdf` para ver cómo se ve (el formulario, sin `--no-pdf-header-footer`, para controlar que no salgan la fecha ni la ruta; la guía, con esa opción).
 - Usar `Start-Process ... -RedirectStandardOutput` y una carpeta en `%TEMP%`.
 - En el HTML de prueba, sobrescribir `confirm`/`alert`.
 - Contar las páginas del PDF con la regex `/Type\s*/Page[^s]`. Para ver las páginas: renderizarlas a PNG con WinRT `Windows.Data.Pdf.PdfDocument` desde PowerShell (no hay pdftoppm).
