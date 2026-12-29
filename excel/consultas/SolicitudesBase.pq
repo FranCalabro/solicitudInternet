@@ -29,8 +29,9 @@ let
         "cargos_unica_vez_usd", "cuotas_cargo_unico", "cuota_cargo_unico_usd", "cargos_unica_vez_total_usd", "valor_total_contrato_usd",
         "responsable_cuenta", "delegacion", "clasificacion_cliente",
         "iva", "domicilio", "localidad", "provincia", "codigo_postal", "telefonos",
-        "correo_domicilio", "contacto_domicilio", "correo_tecnico", "contacto_tecnico",
-        "correo_comercial", "contacto_comercial",
+        "correo_domicilio", "contacto_domicilio_nombre", "contacto_domicilio",
+        "correo_tecnico", "contacto_tecnico_nombre", "contacto_tecnico",
+        "correo_comercial", "contacto_comercial_nombre", "contacto_comercial",
         "domicilio_instalacion", "detalle_domicilio", "direccion_instalacion", "localidad_instalacion", "provincia_instalacion",
         "extremo_a_lugar", "extremo_a_localidad", "extremo_b_lugar", "extremo_b_localidad",
         "desc_21", "desc_22", "condiciones_comerciales", "archivo"

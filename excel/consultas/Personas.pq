@@ -13,8 +13,9 @@ let
     Campos = {
         "razon_social", "cuit", "clasificacion_cliente", "iva",
         "domicilio", "localidad", "provincia", "telefonos",
-        "correo_domicilio", "contacto_domicilio", "correo_tecnico", "contacto_tecnico",
-        "correo_comercial", "contacto_comercial", "responsable_cuenta"
+        "correo_domicilio", "contacto_domicilio_nombre", "contacto_domicilio",
+        "correo_tecnico", "contacto_tecnico_nombre", "contacto_tecnico",
+        "correo_comercial", "contacto_comercial_nombre", "contacto_comercial", "responsable_cuenta"
     },
     Expandido = Table.ExpandRecordColumn(Agrupado, "Ultima", Campos),
     ConTipos = Table.TransformColumnTypes(Expandido,
