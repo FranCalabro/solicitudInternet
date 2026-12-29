@@ -68,7 +68,7 @@ contiene `formulario.html`, `logo.png`, `logo_epecnet.png`, `Base_Solicitudes.xl
 - No tocar `SOLICITUDES\` salvo los archivos de prueba propios.
 - El Excel de Teams tiene que estar cerrado.
 - Después de copiar, verificar que OneDrive lo suba: columna del Explorador "Estado de disponibilidad" (Shell.Application, `GetDetailsOf(item, 311)`) distinta de "Sincronización pendiente" y atributo `ReparsePoint`. Si se traba: reiniciar OneDrive (`OneDrive.exe /shutdown` + `/background`).
-- La PC del usuario tiene Office 2016 sin actualizar (16.0.4266): con la opción de OneDrive "Usar aplicaciones de Office para sincronizar archivos de Office" el Excel quedó sin subir del 17/12 al 29/12 (OneDrive dejó de seguirlo). La opción se destildó el 29/12. Si vuelve a pasar: respaldar el archivo, sacarlo de la carpeta, esperar a que OneDrive baje el de Teams y copiar encima la versión buena.
+- La PC del usuario tiene Office 2016 sin actualizar (16.0.4266): con la opción de OneDrive "Usar aplicaciones de Office para sincronizar archivos de Office" el Excel quedó sin subir del 17/12 al 29/12 (OneDrive dejó de seguirlo). Esta versión de OneDrive ya no muestra la opción: se desactivó el 29/12 con `CoAuthEnabledUserSetting = false` en `%LOCALAPPDATA%\Microsoft\OneDrive\settings\Business1\global.ini` (UTF-16 sin BOM, editar con OneDrive cerrado; respaldo `global.ini.respaldo-20261229`). Si vuelve a pasar: respaldar el archivo, sacarlo de la carpeta, esperar a que OneDrive baje el de Teams y copiar encima la versión buena.
 
 ## Pruebas
 
